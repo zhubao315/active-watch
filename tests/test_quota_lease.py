@@ -17,9 +17,7 @@ import urllib.error
 from contextlib import redirect_stdout
 from pathlib import Path
 
-MODULE_PATH = (
-    Path(__file__).resolve().parents[1] / "tools" / "quota_lease.py"
-)
+MODULE_PATH = Path(__file__).resolve().parents[1] / "tools" / "quota_lease.py"
 spec = importlib.util.spec_from_file_location("quota_lease", MODULE_PATH)
 quota = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(quota)
@@ -38,9 +36,7 @@ class FakeGitHub:
     def __call__(self, url, payload=None, method="GET"):
         if method == "GET":
             return {
-                "content": base64.b64encode(
-                    json.dumps(self.ledger).encode()
-                ).decode(),
+                "content": base64.b64encode(json.dumps(self.ledger).encode()).decode(),
                 "sha": self.sha,
             }
         self.puts += 1

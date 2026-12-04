@@ -125,7 +125,6 @@ for (const scope of scopes) {
     shardList.push({ year, count: records.length, checksum: sha256(records) });
   }
 
-  // ---- reconciliation: shards must reproduce the original statistics ----
   const shardRecords = shardList.flatMap((s) =>
     JSON.parse(fs.readFileSync(path.join(scopeDir, `${s.year}.json`), 'utf8'))
   );

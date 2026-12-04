@@ -3,13 +3,13 @@
 Shell tokens only (surfaces, type, shell geometry). The dashboard's scientific
 metric colours (--chart-*) are untouched by design.
 """
+
 import re
 from pathlib import Path
 
-p = Path('/oc/active/health/dashboard/style.css')
+p = Path("/oc/active/health/dashboard/style.css")
 s = p.read_text()
 
-# ------------------------------------------------------------- fonts --------
 old_faces = """@font-face {
   font-family: 'Fira Sans';
   src: url('./fonts/fira-sans-400.woff2') format('woff2');
@@ -78,25 +78,46 @@ new_faces = """/* Text faces come from the main site (zhubao315.github.io): Inte
 assert old_faces in s
 s = s.replace(old_faces, new_faces, 1)
 
-# ------------------------------------------------------------- dark faces ---
 DARK = [
     ("  --bg: #0b1d33;", "  --bg: #07111f;"),
     ("  --bg-soft: #0a1729;", "  --bg-soft: #0a1424;"),
     ("  --surface-1: #0e2339;", "  --surface-1: #13263d;"),
     ("  --text: #f8fafc;", "  --text: #f7faff;"),
     ("  --text-strong: #f8fafc;", "  --text-strong: #f7faff;"),
-    ("  --border: rgba(148, 163, 184, 0.16);", "  --border: rgba(247, 250, 255, 0.16);"),
-    ("  --border-strong: rgba(148, 163, 184, 0.28);", "  --border-strong: rgba(247, 250, 255, 0.32);"),
-    ("  --card-border: rgba(148, 163, 184, 0.16);", "  --card-border: rgba(247, 250, 255, 0.16);"),
-    ("  --card-border-strong: rgba(148, 163, 184, 0.28);", "  --card-border-strong: rgba(247, 250, 255, 0.32);"),
+    (
+        "  --border: rgba(148, 163, 184, 0.16);",
+        "  --border: rgba(247, 250, 255, 0.16);",
+    ),
+    (
+        "  --border-strong: rgba(148, 163, 184, 0.28);",
+        "  --border-strong: rgba(247, 250, 255, 0.32);",
+    ),
+    (
+        "  --card-border: rgba(148, 163, 184, 0.16);",
+        "  --card-border: rgba(247, 250, 255, 0.16);",
+    ),
+    (
+        "  --card-border-strong: rgba(148, 163, 184, 0.28);",
+        "  --card-border-strong: rgba(247, 250, 255, 0.32);",
+    ),
     ("  --grid: rgba(148, 163, 184, 0.1);", "  --grid: rgba(247, 250, 255, 0.1);"),
     ("  --bar-bg: rgba(11, 29, 51, 0.86);", "  --bar-bg: rgba(7, 17, 31, 0.88);"),
-    ("  --bar-bg-strong: rgba(11, 29, 51, 0.97);", "  --bar-bg-strong: rgba(7, 17, 31, 0.97);"),
-    ("  --bar-bg-soft: rgba(11, 29, 51, 0.78);", "  --bar-bg-soft: rgba(7, 17, 31, 0.8);"),
-    ("  --header-h: 63px; /* header min-height 62 + 1px border */",
-     "  --header-h: 64px; /* unified four-site header: 63px content + 1px border */"),
-    ("  --font-sans: 'Fira Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,\n    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;",
-     "  --font-sans: 'Inter Variable', 'Manrope Variable', 'Noto Sans CJK SC',\n    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;\n  --font-display: 'Manrope Variable', 'Inter Variable', 'Noto Sans CJK SC',\n    'PingFang SC', sans-serif;"),
+    (
+        "  --bar-bg-strong: rgba(11, 29, 51, 0.97);",
+        "  --bar-bg-strong: rgba(7, 17, 31, 0.97);",
+    ),
+    (
+        "  --bar-bg-soft: rgba(11, 29, 51, 0.78);",
+        "  --bar-bg-soft: rgba(7, 17, 31, 0.8);",
+    ),
+    (
+        "  --header-h: 63px; /* header min-height 62 + 1px border */",
+        "  --header-h: 64px; /* unified four-site header: 63px content + 1px border */",
+    ),
+    (
+        "  --font-sans: 'Fira Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,\n    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;",
+        "  --font-sans: 'Inter Variable', 'Manrope Variable', 'Noto Sans CJK SC',\n    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;\n  --font-display: 'Manrope Variable', 'Inter Variable', 'Noto Sans CJK SC',\n    'PingFang SC', sans-serif;",
+    ),
 ]
 for old, new in DARK:
     assert old in s, old[:44]
@@ -108,16 +129,24 @@ LIGHT = [
     ("  --bg-soft: #e4ecf5;", "  --bg-soft: #eef2f7;"),
     ("  --text: #0e1b29;", "  --text: #101828;"),
     ("  --text-strong: #0e1b29;", "  --text-strong: #101828;"),
-    ("  --card-border: rgba(15, 35, 60, 0.12);", "  --card-border: rgba(16, 24, 40, 0.14);"),
-    ("  --card-border-strong: rgba(15, 35, 60, 0.22);", "  --card-border-strong: rgba(16, 24, 40, 0.3);"),
+    (
+        "  --card-border: rgba(15, 35, 60, 0.12);",
+        "  --card-border: rgba(16, 24, 40, 0.14);",
+    ),
+    (
+        "  --card-border-strong: rgba(15, 35, 60, 0.22);",
+        "  --card-border-strong: rgba(16, 24, 40, 0.3);",
+    ),
     ("  --border: rgba(15, 35, 60, 0.13);", "  --border: rgba(16, 24, 40, 0.14);"),
-    ("  --border-strong: rgba(15, 35, 60, 0.24);", "  --border-strong: rgba(16, 24, 40, 0.3);"),
+    (
+        "  --border-strong: rgba(15, 35, 60, 0.24);",
+        "  --border-strong: rgba(16, 24, 40, 0.3);",
+    ),
 ]
 for old, new in LIGHT:
     assert old in s, old[:44]
     s = s.replace(old, new, 1)
 
-# ------------------------------------------------------------- shell --------
 old_shell = """  width: min(1180px, 100% - 2rem);
   margin: 0 auto;"""
 new_shell = """  width: min(var(--active-shell, 1440px), 100% - 2 * var(--active-gutter, 1rem));
@@ -126,4 +155,4 @@ assert old_shell in s
 s = s.replace(old_shell, new_shell, 1)
 
 p.write_text(s)
-print('health style.css patched')
+print("health style.css patched")

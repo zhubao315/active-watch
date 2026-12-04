@@ -8,7 +8,7 @@ chart logic is touched.
 
 from pathlib import Path
 
-DASH = Path('/oc/active/health/dashboard')
+DASH = Path("/oc/active/health/dashboard")
 
 MARK = """<svg class="brand-mark" viewBox="0 0 32 32" fill="none" role="img" aria-label="ZB ACTIVE">
             <path d="M7 9h18L7 23h18" stroke="currentColor" stroke-width="2.8"
@@ -17,23 +17,23 @@ MARK = """<svg class="brand-mark" viewBox="0 0 32 32" fill="none" role="img" ari
           </svg>"""
 
 ICONS = {
-    'health': """<svg class="site-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    "health": """<svg class="site-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M2.5 12.5h4.2l2.1-6.4 3.5 12.2 2.6-7 1.9 3.2h4.7"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>""",
-    'running': """<svg class="site-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    "running": """<svg class="site-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M2.5 18.8c3.7 0 4-9.3 8.8-9.3 3.1 0 4.2 4 7.2 4"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
               <path d="M15.6 10.9 18.7 13.5l-3.1 2.6"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>""",
-    'cycling': """<svg class="site-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    "cycling": """<svg class="site-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <circle cx="5.6" cy="16.4" r="3.6" stroke="currentColor" stroke-width="2" />
               <circle cx="18.4" cy="16.4" r="3.6" stroke="currentColor" stroke-width="2" />
               <path d="M5.6 16.4 10.4 8.2h3.8l1.9 3.4M10.4 8.2l2.6 8.2h5.4M14.2 8.2h2.6"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>""",
-    'hiking': """<svg class="site-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    "hiking": """<svg class="site-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M2.2 18.6 8.4 8.2l4.1 7 2.4-3.9 4.7 7.3"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
               <path d="M2.2 18.6h17.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.55" />
@@ -43,23 +43,22 @@ ICONS = {
 }
 
 SITES = [
-    ('health', '健康', 'HEALTH', 'https://zhubao315.github.io/health/', True),
-    ('running', '跑步', 'RUNNING', 'https://zhubao315.github.io/running/', False),
-    ('cycling', '骑行', 'CYCLING', 'https://zhubao315.github.io/cycling/', False),
-    ('hiking', '徒步', 'HIKING', 'https://zhubao315.github.io/hiking/', False),
+    ("health", "健康", "HEALTH", "https://zhubao315.github.io/health/", True),
+    ("running", "跑步", "RUNNING", "https://zhubao315.github.io/running/", False),
+    ("cycling", "骑行", "CYCLING", "https://zhubao315.github.io/cycling/", False),
+    ("hiking", "徒步", "HIKING", "https://zhubao315.github.io/hiking/", False),
 ]
 
-html_path = DASH / 'index.html'
+html_path = DASH / "index.html"
 s = html_path.read_text()
 
-# ---------------------------------------------------------------- head ----
 s = s.replace(
     '<meta name="theme-color" content="#22d3ee" />',
     '<meta name="theme-color" content="#0b1d33" />',
 )
 s = s.replace(
-    '<title>zhubao315 的健康数据</title>',
-    '<title>zhubao315 的健康驾驶舱 · ZB ACTIVE</title>\n'
+    "<title>zhubao315 的健康数据</title>",
+    "<title>zhubao315 的健康驾驶舱 · ZB ACTIVE</title>\n"
     '    <meta property="og:type" content="website" />\n'
     '    <meta property="og:site_name" content="ZB ACTIVE" />\n'
     '    <meta property="og:title" content="zhubao315 的健康驾驶舱 · ZB ACTIVE" />\n'
@@ -79,7 +78,6 @@ s = s.replace(
     '    <link rel="stylesheet" href="./brand-tokens.css?v=__BUILD_HASH__" />',
 )
 
-# ------------------------------------------------------------- header ----
 old_brand = """        <a class="brand" href="./">
           <img class="brand-logo" src="https://avatars.githubusercontent.com/u/1206487?v=4"
             alt="" width="34" height="34" />
@@ -99,7 +97,7 @@ s = s.replace(old_brand, new_brand)
 
 # nav items get their sub-brand icon
 for key, zh, en, url, current in SITES:
-    attr = ' aria-current="page"' if current else ''
+    attr = ' aria-current="page"' if current else ""
     old = f"""          <a data-site="{key}" href="{url}"{attr}>
             <span class="nav-zh">{zh}</span><span class="nav-en">{en}</span>
           </a>"""
@@ -110,7 +108,6 @@ for key, zh, en, url, current in SITES:
     assert old in s, key
     s = s.replace(old, new)
 
-# --------------------------------------------------------------- hero ----
 old_hero = """      <section class="hero hero-compact">
         <div class="hero-main">
           <h1>健康驾驶舱</h1>"""
@@ -129,24 +126,29 @@ new_hero = """      <section class="hero hero-compact">
 assert old_hero in s
 s = s.replace(old_hero, new_hero)
 
-# ----------------------------------------------------- mobile bottom bar ----
 mobile_items = []
 for key, zh, en, url, current in SITES:
-    attr = ' aria-current="page"' if current else ''
+    attr = ' aria-current="page"' if current else ""
     mobile_items.append(
         f"""        <a data-site="{key}" href="{url}"{attr}>
           {ICONS[key]}
           <span>{zh}</span>
         </a>"""
     )
-mobile_nav = """
+mobile_nav = (
+    """
     <nav class="mobile-nav" aria-label="四站导航">
-""" + '\n'.join(mobile_items) + """
+"""
+    + "\n".join(mobile_items)
+    + """
     </nav>
 """
-s = s.replace('    <button type="button" id="back-to-top"', mobile_nav + '    <button type="button" id="back-to-top"')
+)
+s = s.replace(
+    '    <button type="button" id="back-to-top"',
+    mobile_nav + '    <button type="button" id="back-to-top"',
+)
 
-# ------------------------------------------------------------- footer ----
 old_footer = """      <div class="footer-inner">
         <span>数据来自 COROS · 每天 08:00（北京时间）自动同步 · 坐标：睡眠/HRV 按醒来日，其余按自然日</span>"""
 new_footer = """      <div class="footer-inner">
@@ -164,4 +166,4 @@ assert old_footer in s
 s = s.replace(old_footer, new_footer)
 
 html_path.write_text(s)
-print('health index.html patched')
+print("health index.html patched")

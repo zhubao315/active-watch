@@ -7,10 +7,10 @@ never touched here.
 from pathlib import Path
 
 SITES = [
-    ('health', '健康', 'HEALTH', '❤️'),
-    ('running', '跑步', 'RUNNING', '🏃'),
-    ('cycling', '骑行', 'CYCLING', '🚴'),
-    ('hiking', '徒步', 'HIKING', '🥾'),
+    ("health", "健康", "HEALTH", "❤️"),
+    ("running", "跑步", "RUNNING", "🏃"),
+    ("cycling", "骑行", "CYCLING", "🚴"),
+    ("hiking", "徒步", "HIKING", "🥾"),
 ]
 
 BRAND_BLOCK = """
@@ -35,44 +35,44 @@ BRAND_SECTION = """## 品牌 ZB ACTIVE
 
 """
 
-for repo in ['running', 'cycling', 'hiking', 'health']:
-    path = Path('/oc/active') / repo / 'README.md'
+for repo in ["running", "cycling", "hiking", "health"]:
+    path = Path("/oc/active") / repo / "README.md"
     s = path.read_text()
 
-    nav = ' · '.join(
-        f'[{emoji} {zh} {en}](https://zhubao315.github.io/{key}/)'
+    nav = " · ".join(
+        f"[{emoji} {zh} {en}](https://zhubao315.github.io/{key}/)"
         for key, zh, en, emoji in SITES
     )
-    block = BRAND_BLOCK.replace('{nav}', nav)
+    block = BRAND_BLOCK.replace("{nav}", nav)
 
-    if 'ZB ACTIVE' not in s:
+    if "ZB ACTIVE" not in s:
         # after the tagline line of the centred header
-        marker = '\n</div>\n'
+        marker = "\n</div>\n"
         index = s.find(marker)
         if index == -1:
-            raise SystemExit(f'{repo}: header end not found')
-        s = s[: index + len(marker)] + block + s[index + len(marker):]
+            raise SystemExit(f"{repo}: header end not found")
+        s = s[: index + len(marker)] + block + s[index + len(marker) :]
 
     # the old anchor pointed at a heading that does not exist
-    s = s.replace('[🔗 三个站点](#三个站点)', '[🔗 相关站点](#相关站点)')
+    s = s.replace("[🔗 三个站点](#三个站点)", "[🔗 相关站点](#相关站点)")
 
     # the highlight list described three sport sites; there are four now
     s = s.replace(
-        '- 三个运动站点互相跳转',
-        '- 四个站点互相跳转（健康 / 跑步 / 骑行 / 徒步），共用同一套品牌与主题偏好',
+        "- 三个运动站点互相跳转",
+        "- 四个站点互相跳转（健康 / 跑步 / 骑行 / 徒步），共用同一套品牌与主题偏好",
     )
 
     # a hand-written number that drifted away from the auto-generated one
     s = s.replace(
-        '- 2,600+ 次骑行，日历热力图按年切换',
-        '- 全部骑行记录都在库里（当前次数见上方数据概览），日历热力图按年切换',
+        "- 2,600+ 次骑行，日历热力图按年切换",
+        "- 全部骑行记录都在库里（当前次数见上方数据概览），日历热力图按年切换",
     )
 
-    if '## 品牌 ZB ACTIVE' not in s:
-        if '## 相关站点' in s:
-            s = s.replace('## 相关站点', BRAND_SECTION + '## 相关站点', 1)
-        elif '## 运动站点' in s:
-            s = s.replace('## 运动站点', BRAND_SECTION + '## 运动站点', 1)
+    if "## 品牌 ZB ACTIVE" not in s:
+        if "## 相关站点" in s:
+            s = s.replace("## 相关站点", BRAND_SECTION + "## 相关站点", 1)
+        elif "## 运动站点" in s:
+            s = s.replace("## 运动站点", BRAND_SECTION + "## 运动站点", 1)
 
     path.write_text(s)
-    print(repo, 'README updated')
+    print(repo, "README updated")

@@ -5,13 +5,14 @@ Requirement: one failed module must never blank the page, and an
 with Chinese copy and a retry affordance. No statistic or calculation
 function is modified — only the assembly layer around them.
 """
+
 from pathlib import Path
 
-p = Path('/oc/active/health/dashboard/app.js')
+p = Path("/oc/active/health/dashboard/app.js")
 s = p.read_text()
 
 # ------------------------------------------------- fault-isolation helpers --
-helpers = '''
+helpers = """
 // ------------------------------------------------------- fault isolation ----
 // A failed module may degrade, never domino: every assembly step below runs
 // through guard(), which keeps the remaining steps alive. One real-world
@@ -369,15 +370,14 @@ init().catch((error) => {
       '若页面为空，请强制刷新（Ctrl/Cmd + Shift + R）或稍后重试。'
   );
 });
-'''
+"""
 
 # Replace from the start of the old init to the end of the file's catch block.
-start = s.index('const init = async () => {')
+start = s.index("const init = async () => {")
 end_marker = "showFatal('初始化失败：' + error.message);\n});"
 end = s.index(end_marker) + len(end_marker)
 s = s[:start] + helpers.strip() + s[end:]
 
-# ------------------------------------------- degraded note gets a 重试 ----
 old_note = """  const note = document.createElement('p');
   note.className = 'degraded-note';
   note.dataset.degraded = step.label;
@@ -395,7 +395,6 @@ new_note = """  const note = document.createElement('p');
 assert old_note in s
 s = s.replace(old_note, new_note, 1)
 
-# ---------------------------------------------- fatal card gets a 重试 ----
 old_fatal = """  kpis.innerHTML = `
     <div class="kpi"><span class="value">!</span>
       <span class="label">数据加载失败</span>
@@ -414,9 +413,6 @@ new_fatal = """  kpis.innerHTML = `
 assert old_fatal in s
 s = s.replace(old_fatal, new_fatal, 1)
 
-# ------------------------------------------------------------- debug hook ---
-# append at end of file: init() runs at parse time above, a trailing
-# statement is safe and keeps the smoke test able to re-run init().
 hook = """
 // Small debug handle for the smoke test (and for a human in devtools): the
 // page never relies on it, but re-running init() makes failure modes
@@ -425,5 +421,10 @@ window.__HEALTH_DEBUG__ = { init, renderCharts, degradedModules };
 """
 s = s.rstrip() + "\n" + hook
 
+# 可见日期数字要包含在无障碍名称里，否则 label-content-name-mismatch。
+s = s.replace(
+    "aria-label=\"${r.date} ${m.label} ${hasData ? m.fmt(v) : '无数据'}\"",
+    "aria-label=\"${Number(r.date.slice(8))} 日，${r.date} ${m.label} ${hasData ? m.fmt(v) : '无数据'}\"",
+)
 p.write_text(s)
-print('health app.js patched')
+print("health app.js patched")
