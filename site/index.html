@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ACTIVE DAILY — Your Life in Motion</title>
+  <meta name="description" content="四站健康与运动时间线：睡眠、HRV、跑步、骑行、徒步按日关联（只读跨站索引）" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #2a2f3a;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #e0ed5e;
+      --run: #58a6ff;
+      --cyc: #e0ed5e;
+      --hike: #d2994a;
+      --health: #bc8cff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.6 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    header {
+      padding: 20px 16px 8px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header h1 { margin: 0; font-size: 1.3rem; letter-spacing: 0.04em; }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 0.85rem; }
+    main { max-width: 960px; margin: 0 auto; padding: 12px 16px 48px; }
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      padding: 10px 0; position: sticky; top: 0; background: var(--bg); z-index: 5;
+    }
+    .controls select, .controls input, .controls button {
+      background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; font-size: 0.9rem; min-height: 44px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px; margin: 10px 0;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1rem; }
+    .day-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+    .day-date { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .day-weekday { color: var(--muted); font-size: 0.85rem; }
+    .grp { margin-top: 10px; }
+    .grp-label {
+      font-size: 0.72rem; letter-spacing: 0.08em; color: var(--muted);
+      text-transform: uppercase; margin-bottom: 4px;
+    }
+    .kv { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    .kv div { font-size: 0.92rem; }
+    .kv b { font-variant-numeric: tabular-nums; }
+    .miss { color: var(--muted); }
+    ul.acts { list-style: none; margin: 6px 0 0; padding: 0; }
+    ul.acts li { margin: 6px 0; }
+    ul.acts a {
+      display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline;
+      color: var(--text); text-decoration: none;
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
+      min-height: 44px;
+    }
+    ul.acts a:hover { border-color: var(--accent); }
+    .sport-tag {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em;
+      border-radius: 6px; padding: 1px 7px; color: #0d1117;
+    }
+    .sport-running { background: var(--run); }
+    .sport-cycling { background: var(--cyc); }
+    .sport-hiking { background: var(--hike); }
+    .act-meta { color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+    .note { color: var(--muted); font-size: 0.78rem; margin-top: 10px; }
+    .pager { display: flex; gap: 8px; justify-content: center; margin: 14px 0; }
+    footer { max-width: 960px; margin: 0 auto; padding: 0 16px 40px; color: var(--muted); font-size: 0.78rem; }
+    a { color: var(--run); }
+    @media (max-width: 600px) {
+      .controls { gap: 6px; }
+      .kv { gap: 4px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ACTIVE DAILY</h1>
+    <p>健康 × 跑步 × 骑行 × 徒步 —— 按日关联的只读时间线。睡眠/HRV 按<b>醒来日</b>，步数/压力/静息按<b>自然日</b>；缺失如实显示，不做填充。</p>
+  </header>
+  <main>
+    <div class="controls" role="group" aria-label="时间线导航">
+      <label>年
+        <select id="year"></select>
+      </label>
+      <label>月
+        <select id="month">
+          <option value="all">全部</option>
+        </select>
+      </label>
+      <label>运动
+        <select id="sport">
+          <option value="all">全部</option>
+          <option value="running">仅跑步</option>
+          <option value="cycling">仅骑行</option>
+          <option value="hiking">仅徒步</option>
+          <option value="none">仅无运动日</option>
+        </select>
+      </label>
+      <label>跳日期
+        <input type="date" id="jump" aria-label="跳转到日期" />
+      </label>
+      <button type="button" id="today">最新有数据日</button>
+    </div>
+    <div id="days" aria-live="polite"></div>
+    <div class="pager">
+      <button type="button" id="prev">← 更早</button>
+      <button type="button" id="next">更新 →</button>
+    </div>
+    <p class="note">
+      数据来自四仓公开产物的只读派生索引（active-watch/state/daily-index.json）：
+      不修改任何原始 SQLite/CSV/FIT/GPX；点击活动跳回原站当日视图。
+      不同运动的距离分开统计，不合并成单一总距离。
+    </p>
+  </main>
+  <footer id="foot"></footer>
+  <script src="./timeline.js"></script>
+</body>
+</html>
