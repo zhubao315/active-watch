@@ -19,7 +19,7 @@
 |---|---|---|---|
 | R1 | active-watch | P0 文档治理：能力矩阵校准（单测 26 项/HEALTH 3.0/RUNNING·CYCLING 迁移状态）+ 本总控 | ✅ eb4b4e6 |
 | R2 | cycling | Summary-First 迁移落地：构建验证 + QA + 三报告 + 提交推送 | ✅ f83d99d（15/15 QA×3 遍 0 error；三报告 docs/CYCLING_3_R2_*.md） |
-| R3 | cycling | Performance Lab A：爬升分析（VAM/每公里爬升/趋势，2022+ 口径）+ 均速趋势面板（诚实降级文案）+ 日历指标切换（scope 感知） | ⬜ |
+| R3 | cycling | Performance Lab A：爬升分析（VAM/每公里爬升/趋势，2022+ 口径）+ 均速趋势面板（诚实降级文案）+ 日历指标切换（scope 感知） | ✅ 6b2df85（引擎 +10 单测共 27；QA 0 error；诚实降级三文案在位） |
 | R4 | cycling | Performance Lab B：重复路线识别（polyline 几何+方向+距离多因子）+ 复骑对比 + 地理双口径（设备/GPS 推导分开） | ⬜ |
 | R5 | hiking | Mountain Explorer 范围筛选（距离/爬升/最高海拔三维 AND + 深链接）；里程碑经勘察已有（records 四项可回溯+里程碑 chips+季节/省份点击） | ✅ 690b42b |
 | R6 | hiking | 剖面分析（▲▼极值/坡度读数/上下坡区段/累计爬升，scrub↔3D 联动）+ Route Gallery（sparkline+五维筛选+分片订阅）+ 移动验收 320/390/768 零溢出；「剖面→地图」因场景无地理参考不做假同步（文档声明） | ✅ 5179263+8427b8f |
