@@ -1,0 +1,108 @@
+{
+  "report_version": 1,
+  "generated_by": "tools/weekly-report.mjs (deterministic engine)",
+  "facts": {
+    "week": "2026-W50",
+    "dates": [
+      "2026-12-07",
+      "2026-12-13"
+    ],
+    "sports": {
+      "running": {
+        "count": 0,
+        "note": "no-activity"
+      },
+      "cycling": {
+        "count": 7,
+        "distance_km": 43.09,
+        "duration_min_total": 193,
+        "duration_min_missing": 0,
+        "climb_m_known_sum": 81,
+        "climb_m_known_count": 7,
+        "climb_m_unknown_count": 0,
+        "avg_hr_known": 105,
+        "longest_distance_km": 8.358,
+        "event_keys": [
+          "cycling:coros:1796603314000",
+          "cycling:coros:1796615844000",
+          "cycling:coros:1796623597000",
+          "cycling:coros:1796644405000",
+          "cycling:coros:1796690387000",
+          "cycling:coros:1796700935000",
+          "cycling:coros:1796709558000"
+        ]
+      },
+      "hiking": {
+        "count": 0,
+        "note": "no-activity"
+      }
+    },
+    "health": {
+      "days_with_health": 2,
+      "wake_day": {
+        "days": 2,
+        "sleep_total_min_mean": 546.5,
+        "sleep_score_mean": 74,
+        "hrv_avg_mean": 33.5
+      },
+      "calendar_day": {
+        "days": 2,
+        "steps_mean": 8403,
+        "stress_avg_mean": 24.5,
+        "rhr_mean": 54,
+        "load_short_mean": 108.5
+      }
+    },
+    "gaps": [
+      "running: 本周无运动记录（如实报告，不填充）",
+      "hiking: 本周无运动记录（如实报告，不填充）"
+    ]
+  },
+  "narrative": {
+    "contract": "LLM 只措辞不产数：每个 {{slot}} 必须从 facts 引用，禁止新增任何数字",
+    "slots": [
+      {
+        "id": "week-headline",
+        "bound_to": [
+          "sports.running.count",
+          "sports.cycling.count",
+          "sports.hiking.count"
+        ],
+        "guidance": "一句话概括本周运动天数与项目分布（数字只能来自 facts.sports.*.count）"
+      },
+      {
+        "id": "volume",
+        "bound_to": [
+          "sports.*.distance_km",
+          "sports.*.duration_min_total"
+        ],
+        "guidance": "分项目描述跑量/骑量/徒步量——距离按项目分开陈述，绝不合并成一个总数"
+      },
+      {
+        "id": "climb",
+        "bound_to": [
+          "sports.*.climb_m_known_sum",
+          "sports.*.climb_m_unknown_count"
+        ],
+        "guidance": "爬升只引用已知口径并如实说明缺失场次数量"
+      },
+      {
+        "id": "recovery",
+        "bound_to": [
+          "health.wake_day.sleep_total_min_mean",
+          "health.wake_day.hrv_avg_mean",
+          "health.calendar_day.rhr_mean"
+        ],
+        "guidance": "睡眠按醒来日、压力/静息按自然日——两组指标分开措辞，不合成\"单日健康分\""
+      },
+      {
+        "id": "gaps",
+        "bound_to": [
+          "gaps"
+        ],
+        "guidance": "数据缺口如实转述，不推测原因以外的内容"
+      }
+    ]
+  },
+  "llm_status": "not-run (骨架先行；LLM 措辞步骤须通过 validateNarrative 门禁)"
+}
