@@ -88,7 +88,7 @@
 | Activity 数据契约 | 🟡 | 事实存在但散落；本次固化为 `ACTIVE_3_DATA_CONTRACT.md` |
 | Health↔运动关联 | ✅ 只读聚合已存在 | health 跨运动年度/月度（距离分列不相加）——**保持，勿重做** |
 | ACTIVE Daily Timeline | ✅ R7/R8 落地 | 只读索引（event_key 方案）+ site/ 页面（醒日/自然日分组、月视图、质量块、深链回原站）；不含 GPS/位置（D1 无新增暴露）；Pages 部署 + 每日 CI 刷新 |
-| 跨站深链标准 | 🟡 | running 协议完整（?year/?date/?run_id + 锚点）；cycling/hiking 待登记进契约 §6 注册表；Timeline 已按 ?run_id=&date= 消费 |
+| 跨站深链标准 | ✅ | running/cycling/hiking 均消费 `?year/?date/?run_id`（+hiking `?range=`），2026-12-08 核对源码并登记契约 §6 注册表；Timeline 按 `?run_id=&date=` 消费 |
 | System Status 页 | ⬜ | 阶段 5；数据源=四站 watermark + patrol 历史 |
 | AI 周报 | ✅ 引擎 + 门禁（LLM 未接入） | weekly-report.mjs 确定性产数；narrativeSkeleton 五槽位全绑定 facts；validateNarrative 数字门禁；接入 LLM 前置=隐私评审（R-P0 处置完） |
 

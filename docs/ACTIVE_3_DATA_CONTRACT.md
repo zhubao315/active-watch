@@ -61,12 +61,14 @@
 |---|---|---|
 | running | `?year=YYYY` `?date=YYYY-MM-DD` `?run_id=N` | 年视图 / 当日详情 / 选中活动+地图 |
 | running | `#heatmap` `#provinces` `#wall` `#calendar` `#journey` `#explore` `#training` `#map` | 区块锚点 |
-| cycling | 站点锚点 + scope（以 cycling urlState 实现为准，子代理核对中） | — |
-| hiking | 同上原则 | — |
-| health | 页内锚点 | — |
+| cycling | `?year=YYYY` `?date=YYYY-MM-DD` `?run_id=N`（`src/utils/urlState.ts`） | 年视图 / 当日详情 / 选中活动（2026-12-08 核对） |
+| hiking | `?year=YYYY` `?date=YYYY-MM-DD` `?run_id=N` `?range=`（`src/utils/urlState.ts`） | 年/日/选中活动 + Explorer 范围筛选深链（2026-12-08 核对） |
+| health | `?date=YYYY-MM-DD` + 页内锚点 | 当日详情 |
 
 跨站跳转格式：`https://zhubao315.github.io/<site>/#<anchor>` 或带 query 深链；
-跨站聚合视图（如 health 的 ACTIVE Daily Timeline 规划）只允许链接到**记录级深链**，不复制数据。
+跨站聚合视图（ACTIVE Daily Timeline，active-watch site/）**只链接记录级深链
+`?run_id=N&date=YYYY-MM-DD`，不复制数据**——三运动站均消费该参数对（已核对），
+Timeline 索引本身不含 GPS/位置。
 
 ## 7. 变更流程
 
