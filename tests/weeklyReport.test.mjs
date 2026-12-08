@@ -107,3 +107,22 @@ test('validateNarrative：数字必须可在 facts 中找到', () => {
   // 年份豁免（2026 这类四位数年份允许出现）
   assert.equal(validateNarrative('2026 年回顾', facts).ok, true);
 });
+
+test('renderWeeklyMd：分项目表格 + 缺口如实 + 无捏造数字', async () => {
+  const { renderWeeklyMd } = await import('../tools/weekly-report.mjs');
+  const facts = computeWeekFacts(
+    mkIndex({
+      '2026-12-07': { activities: [act('running', 1, 12.3, { elevation_gain_m: 80 })] },
+    }),
+    2026,
+    50
+  );
+  const md = renderWeeklyMd(facts);
+  assert.ok(md.includes('# ACTIVE 周报 · 2026-W50'));
+  assert.ok(md.includes('| 跑步 | 1 | 12.3 |'));
+  assert.ok(md.includes('| 骑行 | 0 | — |'));
+  assert.ok(md.includes('数据缺口'));
+  assert.ok(md.includes('validateNarrative'));
+  // 未出现的运动不写假数
+  assert.ok(!md.includes('12.3 km · 0'));
+});

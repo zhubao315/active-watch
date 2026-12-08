@@ -27,6 +27,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install headless Chromium (browser patrol)
+        run: npx -y playwright@1.49.1 install chromium --with-deps
+      - name: Browser patrol (JS exceptions / mobile overflow)
+        run: node scripts/patrol-browser.mjs
+        continue-on-error: true # a browser crash must not hide the network-level findings
       - name: Patrol the four sites
         run: node scripts/patrol.mjs
         env:

@@ -359,6 +359,22 @@ const call = async (path, opts = {}) => {
 // must appear in the body we are about to publish.
 const open = (await call('/issues?labels=watch%3Aincident&state=open&per_page=1'))[0];
 
+// Fold in the browser patrol (JS exceptions / mobile overflow) when a fresh
+// result exists — scripts/patrol-browser.mjs writes it in the same workflow.
+try {
+  const bp = JSON.parse(fs.readFileSync(new URL('../state/browser-patrol.json', import.meta.url), 'utf8'));
+  const ageH = (Date.now() - new Date(bp.started_at).getTime()) / 3_600_000;
+  if (ageH <= 24) {
+    incidents.push(...(bp.incidents ?? []));
+    notes.push(...(bp.notes ?? []));
+    checkLog.push(`浏览器巡检（${bp.started_at}）: 并入 ${(bp.incidents ?? []).length} 项`);
+  } else {
+    notes.push(`浏览器巡检结果已过期（${ageH.toFixed(0)}h 前），本轮跳过`);
+  }
+} catch {
+  notes.push('浏览器巡检未运行（state/browser-patrol.json 缺失），本轮仅网络级检查');
+}
+
 const body = [
   '## ACTIVE 四站巡检',
   '',

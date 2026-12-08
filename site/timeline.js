@@ -35,6 +35,7 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 const fmt = (v, unit = '') => (v === null || v === undefined ? '—' : `${v}${unit}`);
+const round1 = (v) => Math.round(v * 10) / 10;
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -90,6 +91,22 @@ const renderDayCard = (date) => {
 
   const actsBlock = acts.length
     ? `<div class="grp"><div class="grp-label">运动记录 · ${acts.length} 场（距离分运动统计）</div>
+        ${(() => {
+          const per = {};
+          for (const a of acts) {
+            per[a.sport] ??= { km: 0, min: 0, n: 0 };
+            per[a.sport].km += a.distance_km ?? 0;
+            per[a.sport].min += a.duration_min ?? 0;
+            per[a.sport].n += 1;
+          }
+          const cells = Object.entries(per)
+            .map(
+              ([sport, v]) =>
+                `<div><span class="sport-tag sport-${esc(sport)}">${SPORT_LABEL[sport] || esc(sport)}</span> <b>${round1(v.km)}</b> km · <b>${Math.round(v.min)}</b> min × ${v.n} 场</div>`
+            )
+            .join('');
+          return `<div class="kv" style="margin-bottom:6px">${cells}</div>`;
+        })()}
         <ul class="acts">${acts
           .map((a) => {
             const url = activityUrl(a);

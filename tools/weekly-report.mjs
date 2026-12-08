@@ -209,6 +209,59 @@ export const validateNarrative = (text, facts) => {
   return { ok: violations.length === 0, violations: [...new Set(violations)] };
 };
 
+/**
+ * Render the fact base as a human-readable Markdown report.
+ * Pure function of facts — a deterministic view, not an LLM narrative.
+ */
+export const renderWeeklyMd = (facts) => {
+  const L = [];
+  L.push(`# ACTIVE 周报 · ${facts.week}`);
+  L.push('');
+  L.push(`> 区间 ${facts.dates[0]} ～ ${facts.dates[1]} · 数字全部来自确定性引擎（tools/weekly-report.mjs），只读派生自四站公开产物。`);
+  L.push('');
+  L.push('## 运动（分项目，不合并）');
+  L.push('');
+  L.push('| 项目 | 场次 | 距离 km | 时长 min | 爬升 m（已知口径） | 平均心率 |');
+  L.push('|---|---|---|---|---|---|');
+  const names = { running: '跑步', cycling: '骑行', hiking: '徒步' };
+  for (const [sport, name] of Object.entries(names)) {
+    const s = facts.sports[sport];
+    if (s.count === 0) {
+      L.push(`| ${name} | 0 | — | — | — | — |`);
+      continue;
+    }
+    L.push(
+      `| ${name} | ${s.count} | ${s.distance_km ?? '—'} | ` +
+        `${s.duration_min_total ?? '—'}${s.duration_min_missing ? `（缺 ${s.duration_min_missing} 场）` : ''} | ` +
+        `${s.climb_m_known_sum ?? '—'}${s.climb_m_unknown_count ? `（${s.climb_m_unknown_count} 场未知）` : ''} | ` +
+        `${s.avg_hr_known ?? '—'} |`
+    );
+  }
+  L.push('');
+  if (facts.health) {
+    L.push('## 健康（醒来日与自然日分开）');
+    L.push('');
+    const w = facts.health.wake_day;
+    const c = facts.health.calendar_day;
+    L.push(`- **醒来日**（${w.days} 天）：睡眠均值 ${fmtOr(w.sleep_total_min_mean, ' min')}，睡眠分 ${fmtOr(w.sleep_score_mean, '')}，HRV ${fmtOr(w.hrv_avg_mean, ' ms')}`);
+    L.push(`- **自然日**（${c.days} 天）：步数 ${fmtOr(c.steps_mean, '')}，压力 ${fmtOr(c.stress_avg_mean, '')}，静息心率 ${fmtOr(c.rhr_mean, ' bpm')}，短期负荷 ${fmtOr(c.load_short_mean, '')}`);
+    L.push('');
+  }
+  if (facts.gaps.length) {
+    L.push('## 数据缺口（如实报告，不填充）');
+    L.push('');
+    for (const g of facts.gaps) L.push(`- ${g}`);
+    L.push('');
+  }
+  L.push('---');
+  L.push('');
+  L.push('叙事版（LLM 只措辞不产数）须通过 `validateNarrative` 门禁后方可发布。');
+  L.push('');
+  return L.join('\n');
+};
+
+const fmtOr = (v, unit) => (v === null || v === undefined ? '—' : `${v}${unit}`);
+
 const main = () => {
   const args = process.argv.slice(2);
   const argOf = (flag) => {
@@ -243,10 +296,13 @@ const main = () => {
   mkdirSync(path.dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(report, null, 2));
 
+  const mdOut = out.replace(/\.json$/, '.md');
+  writeFileSync(mdOut, renderWeeklyMd(facts));
+
   const any = Object.values(facts.sports).reduce((s, v) => s + (v.count || 0), 0);
   console.log(
     `[weekly] ${facts.week}: ${any} activities · health ${facts.health?.days_with_health ?? 0}d · ` +
-      `gaps ${facts.gaps.length} → ${out}`
+      `gaps ${facts.gaps.length} → ${out} + ${mdOut}`
   );
 };
 
