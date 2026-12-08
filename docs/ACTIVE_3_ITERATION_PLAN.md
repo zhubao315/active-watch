@@ -1,0 +1,40 @@
+# ACTIVE 3.0 — 十轮迭代总控计划
+
+> 用户指令（2026-12-08）：所有任务书全量实现，测试 3 遍，更新并提交发布；
+> 系统工程持续优化，共 10 轮迭代并发布。
+> 本文件是十轮的单一事实源：每轮完成即更新状态并提交。
+
+## 全局红线（每轮都适用）
+
+1. 五仓独立，不合 Monorepo；各仓独立提交、独立发布。
+2. 原始数据（SQLite/CSV/FIT/GPX/activities.json）永不改动。
+3. 缺失保持缺失，不插值不伪造（含速度序列/高程序列/功率——数据边界见 `cycling/docs/CYCLING_3_PLAN.md`）。
+4. 统计单源：各站 `*Stats.ts` / `stats_rigor.py`；不建第二套引擎。
+5. 每轮测试 3 遍：单测 → 构建+对账 → 浏览器 QA（Playwright）。
+6. 醒来日/自然日语义、3km/All 双口径、scope 一致性不可破坏。
+
+## 十轮计划
+
+| 轮 | 仓库 | 内容 | 状态 |
+|---|---|---|---|
+| R1 | active-watch | P0 文档治理：能力矩阵校准（单测 26 项/HEALTH 3.0/RUNNING·CYCLING 迁移状态）+ 本总控 | 🔄 进行中 |
+| R2 | cycling | Summary-First 迁移落地：构建验证 + QA + 三报告 + 提交推送 | ⏳ 构建中 |
+| R3 | cycling | Performance Lab A：爬升分析（VAM/每公里爬升/趋势，2022+ 口径）+ 均速趋势面板（诚实降级文案）+ 日历指标切换（scope 感知） | ⬜ |
+| R4 | cycling | Performance Lab B：重复路线识别（polyline 几何+方向+距离多因子）+ 复骑对比 + 地理双口径（设备/GPS 推导分开） | ⬜ |
+| R5 | hiking | Mountain Explorer：地图主体化（年/季/省/距离/爬升/最高海拔筛选）+ Mountain Milestones（可回溯，海拔缺失不估算） | ⬜ |
+| R6 | hiking | 3D↔剖面联动（最高点/最低点/当前海拔/坡度/区段）+ Route Gallery + 徒步分析（每公里爬升/上升速度，不用跑步配速）+ 移动端（地图高度/无溢出/触屏） | ⬜ |
+| R7 | active-watch | Daily Timeline MVP：只读跨站索引（sport+source+source_activity_id → event_key；健康 date/metric/timezone/quality）+ 每日时间线页面 | ⬜ |
+| R8 | active-watch | Timeline 深化：跨年/月视图、三运动筛选、深链接恢复原站活动、每日统计（距离分列/时长覆盖率/醒来日）、数据质量块 | ⬜ |
+| R9 | active-watch | AI 周报骨架（确定性引擎产数 + LLM 只措辞）+ patrol 增强（深链 404/JS 异常/移动端溢出）+ 发布报告（JSON+MD） | ⬜ |
+| R10 | 全站 | 生态验收：性能基线重采（Running 改版后）、五仓文档终校、三重测试矩阵复跑、发布审计 | ⬜ |
+
+## 已完成基线（本计划之前）
+
+- HEALTH 3.0 §二–§七：8 提交已推送（67f74c7），135 测试，verify_release 15/15，五份报告。
+- RUNNING Summary-First：已推送（cc19058b），21 测试。
+- CYCLING 迁移代码：全绿待构建验证（R2）。
+
+## 轮次完成定义（DoD）
+
+每轮结束必须：① 单测全绿 ② 构建+数据对账全绿 ③ Playwright/浏览器 QA 无运行时错误
+④ 独立提交（不混入用户未提交改动）⑤ 推送发布 ⑥ 更新本表状态。

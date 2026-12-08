@@ -28,11 +28,17 @@
 - ✅ 年度热力图、配速/里程趋势、训练分析
 - ✅ 按周烘焙 3D 场景（`bake-scenes.yml`）
 - ✅ 首屏性能基线已采集（2026-11-23）
+- ✅ **Summary-First 消费迁移（2026-12-08 完成推送 cc19058b）**：对账扩展/骨架屏/
+  deferredYears/store/21 测试/CI 单测门禁/性能与对账报告
 
 ### CYCLING
 - ✅ ≥3 km / 全部活动 双口径，全站 KPI·趋势·日历·地图·表格统一 scope（`ActivityScopeSwitch`）
 - ✅ 爬升覆盖率由真实统计替代硬编码
 - ✅ 首屏性能基线已采集（2026-11-23）
+- ✅ **Summary-First 消费迁移（代码完成，2026-12-08 构建验证中）**：scope 感知 activityStore /
+  DeferredYears / Dashboard 摘要化 / 双口径构建对账（standard 5832·142 月 / all 7984·143 月）/
+  单测 10 项 / CI 单测门禁 / QA harness；`docs/CYCLING_3_PLAN.md` 已定 Performance Lab 数据边界
+  （无速度序列/无高程序列/心率 2022+ / 无功率——降级与禁止项已勘察固化）
 - ⛔ **原始数据无功率字段**，代码明确不展示 FTP / NP / 功率曲线——不要作为「缺失功能」提出
 
 ### HIKING
@@ -45,8 +51,15 @@
 - ✅ 数据仓库：COROS 官方 MCP → SQLite + CSV + gzip 时间序列
 - ✅ 睡眠 / HRV / 静息心率 / 压力 / 步数 / 训练负荷趋势面板
 - ✅ 跨运动年度 / 月度聚合（距离分列不相加、时长聚合标覆盖率）
-- ✅ 90 项 Python 单测
+- ✅ **135 项 Python 单测**（原 90 + 基线 12 + 关系 11 + 发布 10 + 完整性 10，2026-12-08 校准）
 - ✅ 健康指标日表（health-only）
+- ✅ **HEALTH 3.0（2026-12-08 完成，8 提交）**：
+  - 个人基线智能（`baseline.py`）：5 窗口 × 8 元组，醒来日/自然日语义，min_obs 门槛，缺失不插值
+  - 睡眠与训练关系（`relationships.py`）：31 项族（原 5 组×lag 0-3 + 运动/长距离/规律性 9），BH 全族校正，单引擎红线测试锁死
+  - 移动端行卡模式：关键 6 项 + 折叠详情，44px 触控，aria-expanded，smoke phone pass
+  - 隐私白名单发布层（`publish.py` + `config/public_whitelist.json`）：四档，独立发布，SQLite/CSV 零接触，`HEALTH_PUBLIC_MODE` 开关
+  - 完整性核查（`quality.py` §六）：未佩戴/传感器越界/时区错位/环比突变，只报告不修数
+  - 验收（`scripts/verify_release.py`）：SQLite↔CSV↔data.json↔公开包 15 项对账；五份报告在 `health/docs/HEALTH_3_*.md`
 
 ## 3. 明确「未做 / 进行中」（才是真缺口）
 
@@ -56,7 +69,9 @@
 - **阶段 3**：RUNNING PB 正式赛事与 GPS 估算分离、配速进化、训练一致性；CYCLING 速度分布 / 爬升效率；HIKING 地图主体化、剖面↔3D 联动、最高海拔榜；HEALTH 当前状态 vs 基线、变化方向、滞后分析
 - **阶段 4**：ACTIVE Daily Timeline（按日关联睡眠/HRV/负荷与三类活动，跳回原站）
 - **阶段 5**：浏览器级巡检进入 patrol、ACTIVE System Status、发布报告
-- **测试**：三运动站**没有统计逻辑单元测试**（`runningStats.ts` / `cyclingStats.ts` / `hikingStats.ts`），见 `ACTIVE_TEST_COVERAGE.md`
+- **测试**：~~三运动站没有统计逻辑单元测试~~ **已校准（2026-12-08）**：三站合计 26 项统计单测
+  （RUNNING 9 / CYCLING 8 / HIKING 9，`tests/stats.test.mjs`），另有 CYCLING 迁移期新增
+  activityStore 测试；详见 `ACTIVE_TEST_COVERAGE.md`
 - **AI 周报**：全仓无 LLM 调用——真实空白，但须先过隐私 / 治理评审，且模型只措辞不产数值
 
 ## 4. 使用规则
