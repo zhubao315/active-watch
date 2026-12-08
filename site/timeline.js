@@ -299,7 +299,10 @@ const renderQuality = () => {
 
 const boot = async () => {
   try {
-    const resp = await fetch('../state/daily-index.json', { cache: 'no-store' });
+    // Pages deploy serves site/ only (index copied to site/data/);
+    // local dev serves the repo root, where the index lives in state/.
+    let resp = await fetch('./data/daily-index.json', { cache: 'no-store' });
+    if (!resp.ok) resp = await fetch('../state/daily-index.json', { cache: 'no-store' });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     state.data = await resp.json();
   } catch (err) {

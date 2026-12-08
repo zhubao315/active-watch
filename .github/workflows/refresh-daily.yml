@@ -1,0 +1,74 @@
+name: Refresh Daily Index
+
+# Regenerates state/daily-index.json from the four sites' committed data
+# (read-only: this workflow only ever commits the derived index in THIS repo).
+# Sibling repos are checked out as siblings of active-watch so the generator's
+# ../<repo>/... paths resolve exactly as they do locally.
+on:
+  schedule:
+    # 06:10 UTC ≈ 14:10 Beijing — after the sites' morning sync/deploy window.
+    - cron: '10 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-daily-index
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: active-watch
+      - uses: actions/checkout@v4
+        with:
+          repository: zhubao315/running
+          path: running
+      - uses: actions/checkout@v4
+        with:
+          repository: zhubao315/cycling
+          path: cycling
+      - uses: actions/checkout@v4
+        with:
+          repository: zhubao315/hiking
+          path: hiking
+      - uses: actions/checkout@v4
+        with:
+          repository: zhubao315/health
+          path: health
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rebuild the index (read-only over the four sources)
+        working-directory: active-watch
+        run: node tools/build-daily-index.mjs --out state/daily-index.json
+      - name: Verify determinism
+        working-directory: active-watch
+        run: |
+          node tools/build-daily-index.mjs --out /tmp/again.json >/dev/null
+          python3 - <<'PY'
+          import json
+          a = json.load(open('state/daily-index.json')); b = json.load(open('/tmp/again.json'))
+          a.pop('generated_at'); b.pop('generated_at')
+          assert json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True), 'index is not deterministic'
+          print('deterministic ✓')
+          PY
+      - name: Unit tests
+        working-directory: active-watch
+        run: node --test tests/
+      - name: Commit if changed
+        working-directory: active-watch
+        run: |
+          if [ -n "$(git status --porcelain state/daily-index.json)" ]; then
+            git config user.name "active-watch-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add state/daily-index.json
+            git commit -m "chore(daily-index): scheduled refresh from four sites (read-only)"
+            git push
+          else
+            echo "index unchanged — nothing to commit"
+          fi

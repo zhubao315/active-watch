@@ -1,0 +1,54 @@
+name: Deploy Daily Timeline
+
+# Publishes site/ (the ACTIVE DAILY timeline) to GitHub Pages on every push
+# to main. The read-only cross-site index is COPIED into the artifact — the
+# four sites' data is never moved or modified, and this workflow writes
+# nothing outside this repo.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'state/daily-index.json'
+      - '.github/workflows/deploy-daily.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Assemble artifact
+        # The index is a committed derived artifact (tools/build-daily-index.mjs
+        # runs where all four sites' data is present; CI checks out only this
+        # repo). Rebuilding here is impossible by design — the four sources are
+        # not siblings of this checkout.
+        run: |
+          mkdir -p _site/data
+          cp -r site/. _site/
+          cp state/daily-index.json _site/data/daily-index.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
