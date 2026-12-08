@@ -17,12 +17,12 @@
 
 | 轮 | 仓库 | 内容 | 状态 |
 |---|---|---|---|
-| R1 | active-watch | P0 文档治理：能力矩阵校准（单测 26 项/HEALTH 3.0/RUNNING·CYCLING 迁移状态）+ 本总控 | 🔄 进行中 |
-| R2 | cycling | Summary-First 迁移落地：构建验证 + QA + 三报告 + 提交推送 | ⏳ 构建中 |
+| R1 | active-watch | P0 文档治理：能力矩阵校准（单测 26 项/HEALTH 3.0/RUNNING·CYCLING 迁移状态）+ 本总控 | ✅ eb4b4e6 |
+| R2 | cycling | Summary-First 迁移落地：构建验证 + QA + 三报告 + 提交推送 | 🔄 构建中 |
 | R3 | cycling | Performance Lab A：爬升分析（VAM/每公里爬升/趋势，2022+ 口径）+ 均速趋势面板（诚实降级文案）+ 日历指标切换（scope 感知） | ⬜ |
 | R4 | cycling | Performance Lab B：重复路线识别（polyline 几何+方向+距离多因子）+ 复骑对比 + 地理双口径（设备/GPS 推导分开） | ⬜ |
-| R5 | hiking | Mountain Explorer：地图主体化（年/季/省/距离/爬升/最高海拔筛选）+ Mountain Milestones（可回溯，海拔缺失不估算） | ⬜ |
-| R6 | hiking | 3D↔剖面联动（最高点/最低点/当前海拔/坡度/区段）+ Route Gallery + 徒步分析（每公里爬升/上升速度，不用跑步配速）+ 移动端（地图高度/无溢出/触屏） | ⬜ |
+| R5 | hiking | Mountain Explorer 范围筛选（距离/爬升/最高海拔三维 AND + 深链接）；里程碑经勘察已有（records 四项可回溯+里程碑 chips+季节/省份点击） | ✅ 690b42b |
+| R6 | hiking | 剖面分析（▲▼极值/坡度读数/上下坡区段/累计爬升，scrub↔3D 联动）+ Route Gallery（sparkline+五维筛选+分片订阅）+ 移动验收 320/390/768 零溢出；「剖面→地图」因场景无地理参考不做假同步（文档声明） | ✅ 5179263+8427b8f |
 | R7 | active-watch | Daily Timeline MVP：只读跨站索引（sport+source+source_activity_id → event_key；健康 date/metric/timezone/quality）+ 每日时间线页面 | ⬜ |
 | R8 | active-watch | Timeline 深化：跨年/月视图、三运动筛选、深链接恢复原站活动、每日统计（距离分列/时长覆盖率/醒来日）、数据质量块 | ⬜ |
 | R9 | active-watch | AI 周报骨架（确定性引擎产数 + LLM 只措辞）+ patrol 增强（深链 404/JS 异常/移动端溢出）+ 发布报告（JSON+MD） | ⬜ |
