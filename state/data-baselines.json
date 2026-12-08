@@ -21,5 +21,11 @@
       "max_activity_age_days": 60,
       "measured_at": "2026-11-18"
     }
+  },
+  "first_paint_kb": {
+    "running": 16,
+    "cycling": 32,
+    "hiking": 16,
+    "_note": "career-summary.json 预算（2026-12-08 实测 1.2/2.6/1.1 KB，预算留 6-12 倍余量；超 140% 即回归事故——摘要优先架构防止回退到全量 bundle）"
   }
 }

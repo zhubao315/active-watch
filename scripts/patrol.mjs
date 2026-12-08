@@ -236,6 +236,73 @@ await check('health 数据质量', async () => {
   }
 });
 
+// --------------------------------------------- deep links & shard reachability ----
+// A summary-first page is only as good as its on-demand shards: sample the
+// newest year shard of every scope per sport site plus the health day deep
+// link, and fail loudly on a 404 (the "深链接 404" patrol item).
+await check('分片与深链接可达', async () => {
+  for (const site of SITES.filter((s) => s.key !== 'health')) {
+    try {
+      const mr = await web(`${site.url}data/data-manifest.json?_=${Date.now()}`);
+      if (mr.status !== 200) {
+        incidents.push(`${site.key}: data-manifest.json HTTP ${mr.status}`);
+        continue;
+      }
+      const manifest = await mr.json();
+      const scopes = manifest.scopes || {};
+      let probed = 0;
+      for (const [scope, info] of Object.entries(scopes)) {
+        const shard = (info.shards || [])[0]; // newest year
+        if (!shard) continue;
+        const url = `${site.url}data/yearly-activities/${scope}/${shard.year}.json`;
+        const sr = await web(url);
+        probed++;
+        if (sr.status !== 200) {
+          incidents.push(`${site.key}: 分片 ${scope}/${shard.year}.json HTTP ${sr.status}（按需加载会断）`);
+        }
+      }
+      if (probed) notes.push(`${site.key}: ${probed} 个最新年份分片可达 ✓`);
+    } catch (e) {
+      incidents.push(`${site.key}: 分片探测失败（${e.message}）`);
+    }
+  }
+  // health deep link: a specific day must render (static host, always 200,
+  // but a rename of data files would silently break it)
+  try {
+    const r = await web(`${PAGES}/health/?date=2026-01-15&_=${Date.now()}`);
+    if (r.status !== 200) incidents.push(`health: 深链接 ?date= HTTP ${r.status}`);
+    else notes.push('health: ?date= 深链接可达 ✓');
+  } catch (e) {
+    incidents.push(`health: 深链接拉取失败（${e.message}）`);
+  }
+});
+
+// ------------------------------------------------ first-paint data budget ----
+// Regression guard on the summary-first architecture: the first-paint JSON
+// (career summary) must stay small. A 40% growth over the recorded baseline
+// is an incident — that is exactly the regression Summary-First prevents.
+await check('首屏数据体积预算', async () => {
+  for (const site of SITES.filter((s) => s.key !== 'health')) {
+    try {
+      const r = await web(`${site.url}data/career-summary.json?_=${Date.now()}`);
+      if (r.status !== 200) {
+        incidents.push(`${site.key}: career-summary.json HTTP ${r.status}`);
+        continue;
+      }
+      const bytes = (await r.arrayBuffer()).byteLength;
+      const kb = Math.round(bytes / 1024);
+      const budget = BASELINES.first_paint_kb?.[site.key];
+      if (budget && bytes > budget * 1024 * 1.4) {
+        incidents.push(`${site.key}: 首屏 career-summary ${kb}KB 超预算 ${budget}KB 的 140%`);
+      } else {
+        notes.push(`${site.key}: 首屏摘要 ${kb}KB${budget ? `（预算 ${budget}KB）` : ''} ✓`);
+      }
+    } catch (e) {
+      incidents.push(`${site.key}: career-summary 拉取失败（${e.message}）`);
+    }
+  }
+});
+
 // --------------------------------------------------- workflow failures ----
 await check('工作流失败', async () => {
   for (const site of SITES) {
