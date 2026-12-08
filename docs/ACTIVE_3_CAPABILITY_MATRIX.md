@@ -72,11 +72,14 @@
 | 能力 | 状态 | 证据 |
 |---|---|---|
 | brand/sync.sh + manifest | 🟡 机制在，双盲区（R1-9） |
-| patrol.mjs 七检查 + 自动 issue | ✅ 可用性/品牌/水位/提交节奏/health 质量/工作流失败/重试退避 |
+| patrol.mjs 七检查 + 自动 issue | ✅ 可用性/品牌/水位/提交节奏/health 质量/工作流失败/重试退避 + R9 增补：分片/深链接可达、首屏体积预算、浏览器巡检（JS 异常/390px 溢出，patrol-browser.mjs） |
 | fit-quota.json 账本 + 租约 | ✅ reserve→sync→reconcile，fail-open 降级 10（设计留痕） |
 | data-watermark 工具 + 基线 | ✅ write-data-watermark.mjs + state/data-baselines.json |
-| 测试 22 例 | ✅ brand 6 + watermark 7 + quota 9 |
+| 测试 28 例 | ✅ brand 6 + watermark 7 + quota 9 + dailyIndex 8 + weeklyReport 7（R7–R9 增补 15） |
 | 跨站契约文档 | 🟡 本次 ACTIVE_3_* 六件套接管；旧 8 篇待加 SUPERSEDED 横幅（任务 R-D1） |
+| 跨站只读索引 | ✅ tools/build-daily-index.mjs → state/daily-index.json（event_key=sport:source:source_activity_id；醒日/自然日分组；缺失透传；确定性可复算） |
+| Daily Timeline 页面 | ✅ site/ + Pages 部署链路（deploy-daily.yml）+ 索引定时刷新（refresh-daily.yml，CI 检出四仓只读重建）；月视图/数据质量块/深链回原站 |
+| 周报引擎 | ✅ tools/weekly-report.mjs：确定性产数 + narrativeSkeleton 槽位绑定 + validateNarrative 数字门禁；JSON+MD 双输出；LLM 措辞步骤未接入（前置=隐私评审） |
 
 ## 6. 跨站整合（目标态 vs 现状）
 
@@ -84,10 +87,10 @@
 |---|---|---|
 | Activity 数据契约 | 🟡 | 事实存在但散落；本次固化为 `ACTIVE_3_DATA_CONTRACT.md` |
 | Health↔运动关联 | ✅ 只读聚合已存在 | health 跨运动年度/月度（距离分列不相加）——**保持，勿重做** |
-| ACTIVE Daily Timeline | ⬜ | 阶段 4 规划：按日关联睡眠/HRV/负荷 ↔ 活动深链；只读摘要 + 记录级深链（契约 §6） |
-| 跨站深链标准 | 🟡 | running 协议完整（?year/?date/?run_id + 锚点）；cycling/hiking 待登记进契约 §6 注册表 |
+| ACTIVE Daily Timeline | ✅ R7/R8 落地 | 只读索引（event_key 方案）+ site/ 页面（醒日/自然日分组、月视图、质量块、深链回原站）；不含 GPS/位置（D1 无新增暴露）；Pages 部署 + 每日 CI 刷新 |
+| 跨站深链标准 | 🟡 | running 协议完整（?year/?date/?run_id + 锚点）；cycling/hiking 待登记进契约 §6 注册表；Timeline 已按 ?run_id=&date= 消费 |
 | System Status 页 | ⬜ | 阶段 5；数据源=四站 watermark + patrol 历史 |
-| AI 周报 | ⬜ + 治理门禁 | 全仓无 LLM 调用=真实空白；前置=隐私评审（R-P0 全部处置完）+ 模型只措辞不产数值 |
+| AI 周报 | ✅ 引擎 + 门禁（LLM 未接入） | weekly-report.mjs 确定性产数；narrativeSkeleton 五槽位全绑定 facts；validateNarrative 数字门禁；接入 LLM 前置=隐私评审（R-P0 处置完） |
 
 ## 7. 立即纠偏清单（文档 vs 实码，本矩阵已修正）
 
