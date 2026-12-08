@@ -40,6 +40,10 @@ jobs:
           cp -r site/. _site/
           cp state/daily-index.json _site/data/daily-index.json
       - uses: actions/configure-pages@v5
+        with:
+          # Enable the Pages site on first run (the repo had none); the
+          # deploy job then publishes this artifact as the site source.
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
