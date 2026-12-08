@@ -23,7 +23,7 @@
 | R4 | cycling | Performance Lab B：重复路线识别（polyline 几何+方向+距离多因子）+ 复骑对比 + 地理双口径（设备/GPS 推导分开） | ⬜ |
 | R5 | hiking | Mountain Explorer 范围筛选（距离/爬升/最高海拔三维 AND + 深链接）；里程碑经勘察已有（records 四项可回溯+里程碑 chips+季节/省份点击） | ✅ 690b42b |
 | R6 | hiking | 剖面分析（▲▼极值/坡度读数/上下坡区段/累计爬升，scrub↔3D 联动）+ Route Gallery（sparkline+五维筛选+分片订阅）+ 移动验收 320/390/768 零溢出；「剖面→地图」因场景无地理参考不做假同步（文档声明） | ✅ 5179263+8427b8f |
-| R7 | active-watch | Daily Timeline MVP：只读跨站索引（sport+source+source_activity_id → event_key；健康 date/metric/timezone/quality）+ 每日时间线页面 | ✅ 0c8dfb2+ece0b69 |
+| R7 | active-watch | Daily Timeline MVP：只读跨站索引（sport+source+source_activity_id → event_key；健康 date/metric/timezone/quality）+ 每日时间线页面 | ✅ 0c8dfb2+ece0b69（CI 绿 0c14c8c；**人工**：仓库 Settings→Pages→Source=GitHub Actions 开启一次后 deploy-daily 才落地） |
 | R8 | active-watch | Timeline 深化：月视图（日历格+按运动着色点）、三运动筛选、深链接回原站、当日汇总（距离分列/时长）、数据质量块（四源对账+sha 溯源） | ✅ 08c23e8+后续 |
 | R9 | active-watch | AI 周报（确定性引擎产数 + validateNarrative 门禁 + JSON/MD 双输出）+ patrol 增强（分片/深链接可达、首屏体积预算、headless 浏览器巡检 JS 异常/移动溢出） | ✅ 本地全绿，CI 待验证 |
 | R10 | 全站 | 生态验收：性能基线重采（Running 改版后）、五仓文档终校、三重测试矩阵复跑、发布审计 | ⬜ |
