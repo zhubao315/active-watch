@@ -106,6 +106,25 @@ test('buildIndex：四源合并、日期排序、counts 分运动', () => {
   assert.ok(index.date_semantics.wake_day.includes('醒来日'));
 });
 
+test('buildIndex：源溯源元数据（file/sha/rows）与 kept/dropped 合并共存', () => {
+  const a = indexActivities(
+    [{ run_id: 1, distance: 1000, moving_time: '0:10:00', start_date_local: '2026-05-01 08:00:00' }],
+    'running'
+  );
+  const index = buildIndex({
+    activities: [{ sport: 'running', ...a }],
+    health: new Map(),
+    sources: { running: { file: '../x.json', sha256_16: 'abc', rows: 5 } },
+  });
+  assert.deepEqual(index.sources.running, {
+    file: '../x.json',
+    sha256_16: 'abc',
+    rows: 5,
+    kept: 1,
+    dropped: 0,
+  });
+});
+
 test('对账不变量：索引内活动数 = 各源 kept 之和', () => {
   const rows = [
     { run_id: 1, distance: 1000, moving_time: '0:10:00', start_date_local: '2026-05-01 08:00:00' },

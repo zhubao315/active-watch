@@ -79,6 +79,43 @@
     .act-meta { color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
     .note { color: var(--muted); font-size: 0.78rem; margin-top: 10px; }
     .pager { display: flex; gap: 8px; justify-content: center; margin: 14px 0; }
+    .view-toggle { display: inline-flex; margin-left: auto; }
+    .view-toggle button {
+      border-radius: 0; min-height: 44px;
+    }
+    .view-toggle button:first-child { border-radius: 8px 0 0 8px; }
+    .view-toggle button:last-child { border-radius: 0 8px 8px 0; border-left: none; }
+    .view-toggle button.active { background: var(--accent); color: #0d1117; border-color: var(--accent); font-weight: 700; }
+    .month-head {
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+      padding: 8px 0; font-size: 1.05rem; font-weight: 700;
+    }
+    .month-head button {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; min-width: 44px; min-height: 44px; font-size: 1rem;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; color: var(--muted); font-size: 0.75rem; margin-bottom: 8px; }
+    .legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+    .d-run { background: var(--run); } .d-cyc { background: var(--cyc); }
+    .d-hike { background: var(--hike); } .d-health { background: var(--health); }
+    .cal {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    }
+    .cal .wd { text-align: center; color: var(--muted); font-size: 0.7rem; padding: 2px 0; }
+    .cal .cell {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      min-height: 64px; padding: 4px 6px; font-size: 0.75rem; cursor: pointer;
+      text-align: left; color: var(--text); font-family: inherit;
+    }
+    .cal .cell:hover { border-color: var(--accent); }
+    .cal .cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal .cell .dots { display: flex; gap: 3px; margin-top: 4px; flex-wrap: wrap; }
+    .cal .cell .d { width: 7px; height: 7px; border-radius: 50%; }
+    .cal .cell.today { border-color: var(--accent); }
+    #quality { margin-top: 18px; overflow-x: auto; }
+    #quality table { width: 100%; min-width: 430px; border-collapse: collapse; font-size: 0.8rem; }
+    #quality th, #quality td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+    #quality th { color: var(--muted); font-weight: 600; }
     footer { max-width: 960px; margin: 0 auto; padding: 0 16px 40px; color: var(--muted); font-size: 0.78rem; }
     a { color: var(--run); }
     @media (max-width: 600px) {
@@ -115,8 +152,26 @@
         <input type="date" id="jump" aria-label="跳转到日期" />
       </label>
       <button type="button" id="today">最新有数据日</button>
+      <span class="view-toggle" role="group" aria-label="视图切换">
+        <button type="button" id="view-list" class="active">列表</button>
+        <button type="button" id="view-month">月视图</button>
+      </span>
     </div>
     <div id="days" aria-live="polite"></div>
+    <section id="month-view" hidden aria-label="月视图">
+      <div class="month-head">
+        <button type="button" id="m-prev" aria-label="上一月">←</button>
+        <span id="m-title"></span>
+        <button type="button" id="m-next" aria-label="下一月">→</button>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="dot d-run"></i>跑步</span>
+        <span><i class="dot d-cyc"></i>骑行</span>
+        <span><i class="dot d-hike"></i>徒步</span>
+        <span><i class="dot d-health"></i>健康记录</span>
+      </div>
+      <div class="cal" id="cal"></div>
+    </section>
     <div class="pager">
       <button type="button" id="prev">← 更早</button>
       <button type="button" id="next">更新 →</button>
@@ -126,6 +181,10 @@
       不修改任何原始 SQLite/CSV/FIT/GPX；点击活动跳回原站当日视图。
       不同运动的距离分开统计，不合并成单一总距离。
     </p>
+    <section class="card" id="quality" aria-label="数据质量">
+      <h2>数据质量</h2>
+      <div id="quality-body" class="note">加载中…</div>
+    </section>
   </main>
   <footer id="foot"></footer>
   <script src="./timeline.js"></script>

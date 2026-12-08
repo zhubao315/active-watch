@@ -136,7 +136,8 @@ export const buildIndex = (parts) => {
       day.activity_counts = { ...(day.activity_counts ?? {}), [sport]: entries.length };
       merge(date, day);
     }
-    parts.sources[sport] = { kept, dropped };
+    // merge, never replace: main() pre-seeds file/sha/rows for provenance
+    parts.sources[sport] = { ...(parts.sources[sport] ?? {}), kept, dropped };
   }
 
   for (const [date, health] of parts.health) merge(date, { health });

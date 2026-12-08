@@ -29,6 +29,8 @@ const state = {
   month: 'all',
   sport: 'all',
   offset: 0,
+  view: 'list', // 'list' | 'month'
+  monthAnchor: null, // 'YYYY-MM' shown in the month view
 };
 
 const $ = (id) => document.getElementById(id);
@@ -138,6 +140,16 @@ const renderDayCard = (date) => {
 };
 
 const render = () => {
+  if (state.view === 'month') {
+    $('days').innerHTML = '';
+    $('month-view').hidden = false;
+    $('.pager')?.classList?.add('hidden');
+    document.querySelector('.pager').style.display = 'none';
+    renderMonth();
+    return;
+  }
+  $('month-view').hidden = true;
+  document.querySelector('.pager').style.display = '';
   const dates = filteredDates();
   const page = dates.slice(-PAGE_SIZE - state.offset, dates.length - state.offset || undefined);
   const shown = state.offset === 0 ? dates.slice(-PAGE_SIZE) : page;
@@ -172,6 +184,102 @@ const initYearMonth = () => {
   }
 };
 
+// ---- month view (R8): one calendar grid, per-day dots, click → list ----
+
+const renderMonth = () => {
+  if (!state.monthAnchor) {
+    const last = state.dates[state.dates.length - 1] ?? '2026-12-01';
+    state.monthAnchor = last.slice(0, 7);
+  }
+  const [y, m] = state.monthAnchor.split('-').map(Number);
+  $('m-title').textContent = `${y} 年 ${m} 月`;
+  const first = new Date(Date.UTC(y, m - 1, 1));
+  const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const lead = (first.getUTCDay() + 6) % 7; // Monday-first
+  const iso = (dd) =>
+    `${y}-${String(m).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+
+  const SPORT_DOT = { running: 'd-run', cycling: 'd-cyc', hiking: 'd-hike' };
+  const cells = [];
+  for (const wd of ['一', '二', '三', '四', '五', '六', '日']) {
+    cells.push(`<div class="wd">${wd}</div>`);
+  }
+  for (let i = 0; i < lead; i++) cells.push('<div class="cell empty"></div>');
+  for (let dd = 1; dd <= daysInMonth; dd++) {
+    const date = iso(dd);
+    const day = state.data.days[date] || {};
+    const counts = day.activity_counts || {};
+    const dots = [];
+    for (const sport of ['running', 'cycling', 'hiking']) {
+      for (let n = 0; n < (counts[sport] || 0); n++) {
+        dots.push(`<i class="d ${SPORT_DOT[sport]}"></i>`);
+      }
+    }
+    if (day.health) dots.push('<i class="d d-health"></i>');
+    cells.push(
+      `<button type="button" class="cell" data-date="${date}" aria-label="${date}，${
+        dots.length ? `${dots.length} 项记录` : '无记录'
+      }">
+        <span>${dd}</span>
+        <span class="dots">${dots.join('')}</span>
+      </button>`
+    );
+  }
+  const cal = $('cal');
+  cal.innerHTML = cells.join('');
+  cal.querySelectorAll('.cell[data-date]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setView('list');
+      state.year = 'all';
+      state.month = 'all';
+      $('year').value = 'all';
+      $('month').value = 'all';
+      // pin pagination so the clicked day is on screen
+      const idx = state.dates.indexOf(btn.dataset.date);
+      state.offset = Math.max(0, state.dates.length - 1 - idx);
+      $('days').innerHTML = renderDayCard(btn.dataset.date);
+      btn.blur();
+    });
+  });
+};
+
+const shiftMonth = (delta) => {
+  const [y, m] = state.monthAnchor.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+  state.monthAnchor = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  renderMonth();
+};
+
+const setView = (view) => {
+  state.view = view;
+  $('view-list').classList.toggle('active', view === 'list');
+  $('view-month').classList.toggle('active', view === 'month');
+  render();
+};
+
+const renderQuality = () => {
+  const src = state.data.sources || {};
+  const rows = Object.entries(src).map(([key, s]) => {
+    const kept = s.kept !== undefined ? `${s.kept} 行入索引` : '—';
+    const dropped = s.dropped !== undefined ? `${s.dropped} 行丢弃` : '—';
+    return `<tr><td>${esc(key)}</td><td>${esc(s.file ?? '')}</td><td>${s.rows ?? '—'}</td>
+      <td>${kept} · ${dropped}</td><td title="${esc(s.sha256_16 ?? '')}">${esc(
+      (s.sha256_16 ?? '').slice(0, 10)
+    )}…</td></tr>`;
+  });
+  $('quality-body').innerHTML = `
+    <table>
+      <thead><tr><th>源</th><th>文件（只读）</th><th>行数</th><th>索引对账</th><th>sha256:16</th></tr></thead>
+      <tbody>${rows.join('')}</tbody>
+    </table>
+    <p class="note">
+      键方案 <b>${esc(state.data.key_scheme ?? '?')}</b> ·
+      索引生成于 ${esc(state.data.generated_at ?? '?')} ·
+      日期语义：${esc(Object.values(state.data.date_semantics ?? {}).join('；'))}。
+      本索引由四仓公开产物派生，任何原始文件不被修改。
+    </p>`;
+};
+
 const boot = async () => {
   try {
     const resp = await fetch('../state/daily-index.json', { cache: 'no-store' });
@@ -190,6 +298,10 @@ const boot = async () => {
   $('today').addEventListener('click', () => { state.offset = 0; state.year = 'all'; state.month = 'all'; $('year').value = 'all'; $('month').value = 'all'; render(); });
   $('prev').addEventListener('click', () => { state.offset += PAGE_SIZE; render(); });
   $('next').addEventListener('click', () => { state.offset = Math.max(0, state.offset - PAGE_SIZE); render(); });
+  $('view-list').addEventListener('click', () => setView('list'));
+  $('view-month').addEventListener('click', () => setView('month'));
+  $('m-prev').addEventListener('click', () => shiftMonth(-1));
+  $('m-next').addEventListener('click', () => shiftMonth(1));
   $('jump').addEventListener('change', (e) => {
     const v = e.target.value;
     if (!v) return;
@@ -211,6 +323,7 @@ const boot = async () => {
   $('foot').textContent =
     `ACTIVE DAILY · 索引 ${state.data.days ? Object.keys(state.data.days).length : 0} 天 · ` +
     `生成于 ${state.data.generated_at ?? '未知'} · 键方案 ${state.data.key_scheme ?? '?'}`;
+  renderQuality();
   render();
 };
 
