@@ -42,7 +42,7 @@ cycling JSON 817 KB 为既有数据分片体积，本轮未改变数据消费路
 - 品牌契约单测 36 项全绿；`brand/sp-src` 规范源改动经 `sync.sh` 同步三站并刷新 `BRAND_MANIFEST.sha256`。
 - 线上产物实测：running/cycling/hiking bundle CSS 含 `active-shimmer` + `text-size-adjust`（B7/B9 标记）；health HTML 链接 `polish.css?v=439b479…`；active-watch 含 `brand-tokens.css` + `ACTIVE / DAILY INTELLIGENCE` eyebrow。
 - Pages：`Deploy Daily Timeline` 最近一次 success；`CI` 最近一次 success。
-- 五仓最终 `origin/main..HEAD` = 0（全部提交已推送；健康站一次网络抖动后重试成功）。
+- 五仓最终 `origin/main..HEAD` = 0（全部提交已推送）。健康站推送时远端新增 CI 数据同步提交（c635872…9cae8f6），采用 `git merge origin/main` 合并（非 rebase，避免触碰用户未提交文件），合并后 144 测试 ×3 复跑全绿。
 - 用户未提交改动保护：cycling / hiking / health 的 `zhubao-analytics.js` 始终未 add / 未提交 / 未覆盖。
 
 ## 5. 结论与遗留
