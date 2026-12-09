@@ -51,3 +51,9 @@ test('B5 · timeline controls use one chip/ARIA state vocabulary', () => {
   assert.match(html, /aria-pressed|view-toggle button\.active/);
   assert.match(html, /min-height:\s*44px/);
 });
+
+test('B6 · quality table uses sticky aligned headers', () => {
+  assert.match(html, /#quality th \{[\s\S]*?position: sticky/);
+  assert.match(html, /#quality td, #quality th \{ font-variant-numeric: tabular-nums/);
+  assert.match(html, /#quality tbody tr:hover td/);
+});

@@ -22,7 +22,7 @@
 | B3 | 全站 | 卡片与表面层级：统一圆角/描边/悬浮抬升/阴影梯度，深浅主题一致 | ✅ 零特异性 substring 选择器覆盖 hashed 模块类名；单测 25/38/27/139 ×3、QA 4 站×3 遍全 PASS |
 | B4 | 全站 | 导航与标题体系：品牌头、章节 eyebrow、当前项态、返回顶部/跳转链接样式 | ✅ 共享品牌组件单一事实源（sp-src→sync→三站+manifest）；保留 aria-label=ACTIVE；单测 26/39/28/140/34 ×3、QA 4 站×3 遍全 PASS |
 | B5 | 全站 | 控件体系：按钮/筛选 chip/下拉/日期选择/输入态（≥44px 触控目标、disabled/focus/active） | ✅ ARIA 状态驱动视觉；五站单测 27/40/29/141/35 ×3、QA 5 站×3 遍全 PASS |
-| B6 | 全站 | 表格与移动端长表：粘性表头、关键列优先、横向滚动提示、数字 tabular-nums、CSV 导出按钮打磨 | ⬜ |
+| B6 | 全站 | 表格与移动端长表：粘性表头、关键列优先、横向滚动提示、数字 tabular-nums、CSV 导出按钮打磨 | ✅ 五站单测 28/41/30/142/36 ×3、QA 5 站×3 遍全 PASS；保留既有 cards-mode/scroll-hint |
 | B7 | 全站 | 图表与状态：tooltip/legend/空状态/加载骨架/错误重试的视觉统一（Health Chart.js + 三站 React） | ⬜ |
 | B8 | 三运动站 | 地图 / 3D / 海拔剖面浮层：图例、控件、剖面游标、选中态的视觉打磨 | ⬜ |
 | B9 | 全站 | 可访问性与动效终校：对比度、focus-visible、prefers-reduced-motion、ARIA、320/390/768/1440 视口 | ⬜ |

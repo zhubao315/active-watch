@@ -237,7 +237,11 @@
     #quality th {
       color: var(--muted); font: 600 0.72rem/1.4 var(--active-font-mono);
       letter-spacing: 0.06em; text-transform: uppercase;
+      position: sticky; top: 0; z-index: 1;
+      background: var(--card-raised);
     }
+    #quality td, #quality th { font-variant-numeric: tabular-nums; }
+    #quality tbody tr:hover td { background: var(--active-surface-hover); }
     footer {
       max-width: var(--active-shell); margin: 0 auto;
       padding: 18px var(--active-gutter) 40px;
