@@ -5,122 +5,235 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ACTIVE DAILY — Your Life in Motion</title>
   <meta name="description" content="四站健康与运动时间线：睡眠、HRV、跑步、骑行、徒步按日关联（只读跨站索引）" />
+  <link rel="stylesheet" href="./brand-tokens.css" />
   <style>
+    /* ACTIVE DAILY — brand-token driven surfaces. No hard-coded palette:
+       all colour/type/geometry comes from the canonical brand tokens. */
     :root {
       color-scheme: dark;
-      --bg: #0d1117;
-      --card: #161b22;
-      --border: #2a2f3a;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #e0ed5e;
-      --run: #58a6ff;
-      --cyc: #e0ed5e;
-      --hike: #d2994a;
-      --health: #bc8cff;
+      --bg: var(--active-canvas);
+      --card: var(--active-surface);
+      --card-raised: var(--active-surface-raised);
+      --border: var(--active-border);
+      --border-strong: var(--active-border-strong);
+      --text: var(--active-text);
+      --muted: var(--active-text-muted);
+      --accent: var(--active-accent-running);
+      --run: var(--active-accent-running);
+      --cyc: var(--active-accent-cycling);
+      --hike: var(--active-accent-hiking);
+      --health: var(--active-accent-health);
+      --ink: var(--active-canvas);
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      background: var(--bg);
+      min-height: 100vh;
+      background:
+        radial-gradient(1100px 520px at 12% -8%, rgba(37, 99, 235, 0.16), transparent 60%),
+        radial-gradient(900px 460px at 92% 4%, rgba(56, 189, 248, 0.09), transparent 62%),
+        var(--bg);
       color: var(--text);
-      font: 15px/1.6 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font: 15px/1.65 var(--active-font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    ::selection { background: rgba(217, 243, 106, 0.28); color: var(--text); }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
     header {
-      padding: 20px 16px 8px;
-      max-width: 960px;
+      padding: calc(var(--active-gutter) * 1.6) var(--active-gutter) 10px;
+      max-width: var(--active-shell);
       margin: 0 auto;
+      position: relative;
     }
-    header h1 { margin: 0; font-size: 1.3rem; letter-spacing: 0.04em; }
-    header p { margin: 4px 0 0; color: var(--muted); font-size: 0.85rem; }
-    main { max-width: 960px; margin: 0 auto; padding: 12px 16px 48px; }
+    header::before {
+      content: 'ACTIVE / DAILY INTELLIGENCE';
+      display: block;
+      font: 600 0.68rem/1.4 var(--active-font-mono);
+      letter-spacing: var(--active-sub-tracking);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    header h1 {
+      margin: 0;
+      font: 800 clamp(1.6rem, 4vw, 2.4rem)/1.15 var(--active-font-display);
+      letter-spacing: var(--active-wordmark-tracking);
+      text-transform: uppercase;
+    }
+    header p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 0.87rem;
+      max-width: 78ch;
+    }
+    header p b { color: var(--text); font-weight: 600; }
+    main { max-width: var(--active-shell); margin: 0 auto; padding: 12px var(--active-gutter) 48px; }
     .controls {
       display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-      padding: 10px 0; position: sticky; top: 0; background: var(--bg); z-index: 5;
+      padding: 12px; position: sticky; top: 0; z-index: 5;
+      background: var(--active-canvas);
+      background: color-mix(in srgb, var(--active-canvas) 88%, transparent);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--active-radius);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+    }
+    .controls label {
+      display: inline-flex; flex-direction: column; gap: 2px;
+      font: 600 0.66rem/1.3 var(--active-font-mono);
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
     }
     .controls select, .controls input, .controls button {
-      background: var(--card); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px;
-      padding: 8px 10px; font-size: 0.9rem; min-height: 44px;
+      background: var(--card-raised); color: var(--text);
+      border: 1px solid var(--border); border-radius: var(--active-radius-sm);
+      padding: 8px 10px; font: inherit; font-size: 0.9rem; min-height: 44px;
+      transition: border-color var(--active-fast) var(--active-ease),
+                  background var(--active-fast) var(--active-ease);
+    }
+    .controls select:hover, .controls input:hover, .controls button:hover {
+      border-color: var(--border-strong); background: var(--active-surface-hover);
     }
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px 16px; margin: 10px 0;
+      background: linear-gradient(180deg, var(--card-raised), var(--card));
+      border: 1px solid var(--border);
+      border-radius: var(--active-radius);
+      padding: 16px 18px; margin: 12px 0;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.16);
+      transition: border-color var(--active-medium) var(--active-ease),
+                  transform var(--active-medium) var(--active-ease);
     }
-    .card h2 { margin: 0 0 8px; font-size: 1rem; }
-    .day-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
-    .day-date { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .day-weekday { color: var(--muted); font-size: 0.85rem; }
-    .grp { margin-top: 10px; }
+    .card:hover { border-color: var(--border-strong); }
+    .card h2 {
+      margin: 0 0 8px; font: 700 1rem/1.4 var(--active-font-display);
+      letter-spacing: 0.01em;
+    }
+    .day-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; }
+    .day-date {
+      font: 700 1.18rem/1.3 var(--active-font-display);
+      font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
+    }
+    .day-weekday {
+      color: var(--muted); font-size: 0.82rem;
+      font-family: var(--active-font-mono);
+    }
+    .grp { margin-top: 12px; }
     .grp-label {
-      font-size: 0.72rem; letter-spacing: 0.08em; color: var(--muted);
-      text-transform: uppercase; margin-bottom: 4px;
+      font: 600 0.7rem/1.4 var(--active-font-mono);
+      letter-spacing: 0.1em; color: var(--muted);
+      text-transform: uppercase; margin-bottom: 5px;
     }
     .kv { display: flex; flex-wrap: wrap; gap: 6px 18px; }
     .kv div { font-size: 0.92rem; }
-    .kv b { font-variant-numeric: tabular-nums; }
-    .miss { color: var(--muted); }
+    .kv b { font-family: var(--active-font-mono); font-variant-numeric: tabular-nums; font-weight: 500; }
+    .miss { color: var(--muted); font-style: italic; }
     ul.acts { list-style: none; margin: 6px 0 0; padding: 0; }
     ul.acts li { margin: 6px 0; }
     ul.acts a {
       display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline;
       color: var(--text); text-decoration: none;
-      border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
-      min-height: 44px;
+      background: var(--card-raised);
+      border: 1px solid var(--border); border-radius: var(--active-radius-sm);
+      padding: 9px 12px; min-height: 44px;
+      transition: border-color var(--active-fast) var(--active-ease),
+                  transform var(--active-fast) var(--active-ease);
     }
-    ul.acts a:hover { border-color: var(--accent); }
+    ul.acts a:hover {
+      border-color: var(--accent); transform: translateY(-1px);
+    }
     .sport-tag {
-      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em;
-      border-radius: 6px; padding: 1px 7px; color: #0d1117;
+      font: 700 0.68rem/1.5 var(--active-font-mono);
+      letter-spacing: var(--active-sub-tracking);
+      border-radius: var(--active-radius-xs); padding: 1px 7px;
+      color: var(--ink); text-transform: uppercase;
     }
     .sport-running { background: var(--run); }
     .sport-cycling { background: var(--cyc); }
     .sport-hiking { background: var(--hike); }
-    .act-meta { color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+    .act-meta { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
     .note { color: var(--muted); font-size: 0.78rem; margin-top: 10px; }
-    .pager { display: flex; gap: 8px; justify-content: center; margin: 14px 0; }
+    .pager { display: flex; gap: 8px; justify-content: center; margin: 18px 0; }
+    .pager button {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: var(--active-radius-pill); min-height: 44px; padding: 8px 20px;
+      font-family: var(--active-font-mono); font-size: 0.82rem;
+      transition: border-color var(--active-fast) var(--active-ease);
+    }
+    .pager button:hover { border-color: var(--accent); }
     .view-toggle { display: inline-flex; margin-left: auto; }
     .view-toggle button {
       border-radius: 0; min-height: 44px;
     }
-    .view-toggle button:first-child { border-radius: 8px 0 0 8px; }
-    .view-toggle button:last-child { border-radius: 0 8px 8px 0; border-left: none; }
-    .view-toggle button.active { background: var(--accent); color: #0d1117; border-color: var(--accent); font-weight: 700; }
+    .view-toggle button:first-child { border-radius: var(--active-radius-sm) 0 0 var(--active-radius-sm); }
+    .view-toggle button:last-child { border-radius: 0 var(--active-radius-sm) var(--active-radius-sm) 0; border-left: none; }
+    .view-toggle button.active {
+      background: var(--accent); color: var(--ink); border-color: var(--accent); font-weight: 700;
+    }
     .month-head {
       display: flex; align-items: center; justify-content: center; gap: 16px;
-      padding: 8px 0; font-size: 1.05rem; font-weight: 700;
+      padding: 8px 0; font: 700 1.05rem/1.4 var(--active-font-display);
+      font-variant-numeric: tabular-nums;
     }
     .month-head button {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; min-width: 44px; min-height: 44px; font-size: 1rem;
+      border-radius: var(--active-radius-sm); min-width: 44px; min-height: 44px; font-size: 1rem;
     }
-    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; color: var(--muted); font-size: 0.75rem; margin-bottom: 8px; }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center;
+      color: var(--muted); font-size: 0.75rem; margin-bottom: 8px;
+    }
     .legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
     .d-run { background: var(--run); } .d-cyc { background: var(--cyc); }
     .d-hike { background: var(--hike); } .d-health { background: var(--health); }
-    .cal {
-      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal .wd {
+      text-align: center; color: var(--muted); font-size: 0.7rem; padding: 2px 0;
+      font-family: var(--active-font-mono);
     }
-    .cal .wd { text-align: center; color: var(--muted); font-size: 0.7rem; padding: 2px 0; }
     .cal .cell {
-      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--active-radius-sm);
       min-height: 64px; padding: 4px 6px; font-size: 0.75rem; cursor: pointer;
       text-align: left; color: var(--text); font-family: inherit;
+      transition: border-color var(--active-fast) var(--active-ease),
+                  transform var(--active-fast) var(--active-ease);
     }
-    .cal .cell:hover { border-color: var(--accent); }
+    .cal .cell:hover { border-color: var(--accent); transform: translateY(-1px); }
     .cal .cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal .cell.empty:hover { transform: none; }
     .cal .cell .dots { display: flex; gap: 3px; margin-top: 4px; flex-wrap: wrap; }
     .cal .cell .d { width: 7px; height: 7px; border-radius: 50%; }
-    .cal .cell.today { border-color: var(--accent); }
+    .cal .cell.today { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
     #quality { margin-top: 18px; overflow-x: auto; }
     #quality table { width: 100%; min-width: 430px; border-collapse: collapse; font-size: 0.8rem; }
-    #quality th, #quality td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
-    #quality th { color: var(--muted); font-weight: 600; }
-    footer { max-width: 960px; margin: 0 auto; padding: 0 16px 40px; color: var(--muted); font-size: 0.78rem; }
-    a { color: var(--run); }
+    #quality th, #quality td {
+      text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+    #quality th {
+      color: var(--muted); font: 600 0.72rem/1.4 var(--active-font-mono);
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    footer {
+      max-width: var(--active-shell); margin: 0 auto;
+      padding: 18px var(--active-gutter) 40px;
+      border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.78rem;
+    }
+    a { color: var(--active-link-hi); }
     @media (max-width: 600px) {
-      .controls { gap: 6px; }
+      .controls { gap: 6px; padding: 10px; }
+      .controls label { flex: 1 1 40%; }
+      .controls select, .controls input { width: 100%; }
       .kv { gap: 4px 12px; }
+      .card { padding: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
     }
   </style>
 </head>

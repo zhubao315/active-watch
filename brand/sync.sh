@@ -80,6 +80,13 @@ if [ -d "$HEALTH" ]; then
   echo "synced brand shell -> health"
 fi
 
+# ACTIVE DAILY timeline consumes the same canonical tokens (B1). Keeping the
+# copy here means a token change propagates to the published site as well.
+if [ -d "$BRAND/../site" ]; then
+  cp "$BRAND/brand-tokens.css" "$BRAND/../site/brand-tokens.css"
+  echo "synced brand tokens -> active-watch/site"
+fi
+
 # Regenerate each repo's checksum manifest — the Brand Guard workflow fails
 # when a shared asset is hand-edited without going through this script.
 gen_manifest() { # $1 = repo dir, $2 = site key
