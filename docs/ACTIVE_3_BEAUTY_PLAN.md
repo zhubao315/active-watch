@@ -26,7 +26,7 @@
 | B7 | 全站 | 图表与状态：tooltip/legend/空状态/加载骨架/错误重试的视觉统一（Health Chart.js + 三站 React） | ✅ 单测 29/42/31/143 ×3、QA 4 站×3 遍全 PASS；shimmer 遵守 reduced-motion |
 | B8 | 三运动站 | 地图 / 3D / 海拔剖面浮层：图例、控件、剖面游标、选中态的视觉打磨 | ✅ Mapbox 控件/署名与地形按钮令牌化；单测 30/43/32 ×3、QA 3 站×3 遍全 PASS |
 | B9 | 全站 | 可访问性与动效终校：对比度、focus-visible、prefers-reduced-motion、ARIA、320/390/768/1440 视口 | ✅ 修复健康站 baseline-grid 320px 溢出与日期输入 ARIA 名；6 视口×3 遍×5 站全 PASS；单测 31/44/33/144/36 ×3 |
-| B10 | 全站 | 发布验收：品牌契约 + 性能回归 + 五仓三重测试矩阵 ×3 + 发布审计 | ⬜ |
+| B10 | 全站 | 发布验收：品牌契约 + 性能回归 + 五仓三重测试矩阵 ×3 + 发布审计 | ✅ docs/BEAUTY_B10_ACCEPTANCE.md：144 node+144 python 全绿；线上四站 + Daily 实测；五仓全部推送 |
 
 ## 测试口径
 
