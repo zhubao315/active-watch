@@ -43,3 +43,11 @@ test('B1 · timeline DOM contract kept intact', () => {
   }
   assert.match(html, /<script src="\.\/timeline\.js"><\/script>/);
 });
+
+test('B5 · timeline controls use one chip/ARIA state vocabulary', () => {
+  assert.match(html, /button#today \{[\s\S]*?--active-radius-pill/);
+  assert.match(html, /color-scheme: dark/);
+  assert.match(html, /\.view-toggle \{[\s\S]*?--active-radius-pill/);
+  assert.match(html, /aria-pressed|view-toggle button\.active/);
+  assert.match(html, /min-height:\s*44px/);
+});

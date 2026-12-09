@@ -172,6 +172,27 @@
     .view-toggle button.active {
       background: var(--accent); color: var(--ink); border-color: var(--accent); font-weight: 700;
     }
+    /* B5 · one control vocabulary: chip-shaped filters, ARIA-driven state */
+    .controls button#today {
+      border-radius: var(--active-radius-pill);
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+      background: color-mix(in srgb, var(--accent) 10%, transparent);
+      font-family: var(--active-font-mono); font-size: 0.8rem;
+    }
+    .controls button#today:hover {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    .controls select, .controls input { color-scheme: dark; }
+    .view-toggle {
+      border: 1px solid var(--border); border-radius: var(--active-radius-pill);
+      overflow: hidden;
+    }
+    .view-toggle button { border-color: transparent !important; background: transparent; }
+    .view-toggle button:first-child { border-radius: var(--active-radius-pill) 0 0 var(--active-radius-pill); }
+    .view-toggle button:last-child { border-radius: 0 var(--active-radius-pill) var(--active-radius-pill) 0; }
+    .view-toggle button:not(.active) { color: var(--muted); }
+    .view-toggle button:not(.active):hover { color: var(--text); background: var(--active-surface-hover); }
     .month-head {
       display: flex; align-items: center; justify-content: center; gap: 16px;
       padding: 8px 0; font: 700 1.05rem/1.4 var(--active-font-display);
