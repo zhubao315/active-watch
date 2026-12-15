@@ -1,0 +1,32 @@
+{
+  "workflow_id": "weekly-intelligence",
+  "name": "ACTIVE Weekly Intelligence (read-only)",
+  "_contract": "uSkill WorkflowPlan-compatible (core/uskills/orchestrator.py: workflow_id, steps[].step_id/skill_id/inputs/requires_approval). skill_id names a read-only tool in tools/agent-api.mjs; the executor bridge maps tool names to Agent API calls. Validated against the live tool registry by tests/agentApi.test.mjs.",
+  "_safety": "All steps are read-only over state/daily-index.json. No step can write to any sport site's data (ecosystem red line: Agents never write sport history).",
+  "steps": [
+    {
+      "step_id": "freshness",
+      "skill_id": "get_data_freshness",
+      "inputs": {},
+      "requires_approval": false
+    },
+    {
+      "step_id": "weekly_digest",
+      "skill_id": "get_weekly_digest",
+      "inputs": {},
+      "requires_approval": false
+    },
+    {
+      "step_id": "recovery",
+      "skill_id": "get_recovery_status",
+      "inputs": { "days": 7, "baseline_days": 30 },
+      "requires_approval": false
+    },
+    {
+      "step_id": "publish",
+      "skill_id": "get_index_meta",
+      "inputs": {},
+      "requires_approval": true
+    }
+  ]
+}

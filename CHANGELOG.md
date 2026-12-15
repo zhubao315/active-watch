@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.1.0] - 2026-12-15
+
+### Agent API（生态进化 R4：ACTIVE 领域 Agent 化）
+- **只读工具层** `tools/agent-api.mjs`：10 个只读工具（get_index_meta /
+  get_data_freshness / get_health_summary / get_training_summary /
+  get_weekly_digest / get_activity / get_sport_trend / get_recovery_status /
+  get_quota_status / list_days），统一信封 `{tool, status, period, source,
+  sample_count, quality, caveats, data}`；CLI `npm run agent -- <tool> [--k=v]`
+  （退出码 0=ok/partial、2=no-data、1=error）。
+- **红线守卫入测试**：agent-api 源文件禁止任何写原语（源码扫描断言）；
+  距离永远按运动分项、健康 wake-day/calendar-day 分组永不合并、缺失保持
+  missing——全部有独立重算交叉验证（对真实 daily-index 复算比对）。
+- **Weekly Intelligence 工作流** `tools/weekly-intelligence.mjs` +
+  `workflows/weekly-intelligence.plan.json`（uSkill v2.2 WorkflowPlan 兼容
+  契约；plan 的 skill_id 与工具注册表由测试强制对齐）；审批门未授权记
+  `denied` 不静默跳过、失败原样记录即停。本地实测：uSkill Python
+  WorkflowRunner 桥接 CLI 执行同一 plan，4 步全 success。
+- 新增 `tests/agentApi.test.mjs`（14 用例）；`npm test` 链自动包含。
+
 ## [2.0.0] - 2026-11-18
 
 ### Brand & governance
