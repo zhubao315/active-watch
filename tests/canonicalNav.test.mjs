@@ -8,7 +8,10 @@ const read = (p) => fs.readFileSync(path.join(root, 'brand/sp-src/components', p
 
 test('B4 · canonical header keeps the brand link accessible', () => {
   const header = read('Header/index.tsx');
-  assert.match(header, /aria-label="ACTIVE"/);
+  // a11y 2026-12-15：可访问名由可见文本（ACTIVE + 站点名）自然构成；
+  // aria-label 覆盖可见文本会触发 axe label-content-name-mismatch，禁止回归。
+  assert.match(header, /className=\{styles\.brand\}/);
+  assert.doesNotMatch(header, /styles\.brand\}\s+aria-label/);
   assert.match(header, /aria-current/);
   assert.match(header, /<header className=\{styles\.header\}>/);
 });
