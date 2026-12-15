@@ -638,16 +638,16 @@ export const listDays = ({ from = null, to = null, sport = null } = {}) => {
 // ---------------------------------------------------------------------------
 
 export const TOOLS = {
-  get_index_meta: { fn: getIndexMeta, args: [], desc: 'Index metadata: coverage, sources, semantics' },
-  get_data_freshness: { fn: getDataFreshness, args: [], desc: 'Per-source freshness vs patrol baselines' },
-  get_health_summary: { fn: getHealthSummary, args: ['days', 'end'], desc: 'Sleep/HRV (wake-day) + steps/RHR (calendar-day) averages' },
-  get_training_summary: { fn: getTrainingSummary, args: ['days', 'sport', 'end'], desc: 'Per-sport count/distance/duration (never cross-sport totals)' },
-  get_weekly_digest: { fn: getWeeklyDigest, args: ['week'], desc: 'Deterministic weekly facts + narrative slots' },
-  get_activity: { fn: getActivity, args: ['event_key'], desc: 'One activity by cross-site event_key' },
-  get_sport_trend: { fn: getSportTrend, args: ['sport', 'months'], desc: 'Monthly trend for one sport' },
-  get_recovery_status: { fn: getRecoveryStatus, args: ['days', 'baseline_days'], desc: 'Recent HRV vs prior baseline window' },
-  get_quota_status: { fn: getQuotaStatus, args: [], desc: 'COROS sync quota ledger (usage record)' },
-  list_days: { fn: listDays, args: ['from', 'to', 'sport'], desc: 'Indexed days in a window with counts' },
+  get_index_meta: { fn: getIndexMeta, args: [], desc: 'Index metadata: coverage, sources, semantics 索引元数据 覆盖范围 数据源' },
+  get_data_freshness: { fn: getDataFreshness, args: [], desc: 'Per-source freshness vs patrol baselines 数据新鲜度 同步 巡检' },
+  get_health_summary: { fn: getHealthSummary, args: ['days', 'end'], desc: 'Sleep/HRV (wake-day) + steps/RHR averages 睡眠 恢复 HRV 步数 静息心率 健康' },
+  get_training_summary: { fn: getTrainingSummary, args: ['days', 'sport', 'end'], desc: 'Per-sport count/distance/duration 训练 跑步 骑行 徒步 距离 时长' },
+  get_weekly_digest: { fn: getWeeklyDigest, args: ['week'], desc: 'Deterministic weekly facts + narrative slots 周报 每周 总结' },
+  get_activity: { fn: getActivity, args: ['event_key'], desc: 'One activity by cross-site event_key 单次活动 详情 追溯' },
+  get_sport_trend: { fn: getSportTrend, args: ['sport', 'months'], desc: 'Monthly trend for one sport 月度趋势 里程 走势' },
+  get_recovery_status: { fn: getRecoveryStatus, args: ['days', 'baseline_days'], desc: 'Recent HRV vs prior baseline 恢复 疲劳 状态 HRV 基线' },
+  get_quota_status: { fn: getQuotaStatus, args: [], desc: 'COROS sync quota ledger 配额 同步额度 COROS' },
+  list_days: { fn: listDays, args: ['from', 'to', 'sport'], desc: 'Indexed days in a window 日期 日历 哪些天' },
 };
 
 const coerce = (raw) => {

@@ -12,6 +12,7 @@
     "test:agent-api": "node --test tests/agentApi.test.mjs",
     "agent": "node tools/agent-api.mjs",
     "intelligence": "node tools/weekly-intelligence.mjs",
+    "scenarios": "node tools/scenarios.mjs",
     "test:brand": "node --test tests/brand-contract.test.mjs",
     "test:watermark": "node --test tests/data-watermark.test.mjs",
     "test:quota": "python3 -m unittest discover -s tests -p 'test_quota_lease.py' -v",

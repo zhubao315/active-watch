@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.2.0] - 2026-12-15
+
+### 场景层（生态使用轮）
+- `tools/scenarios.mjs`：10 大使用场景一键跑通+断言（`npm run scenarios`），
+  人类可读/`--json` 双模式，退出码=失败数；测试 `tests/scenarios.test.mjs` 4 项
+  （全过/中文路由回归/工作流完整性/CLI 契约）。
+- 工具描述双语化（O1）：中文自然语言查询「睡眠 恢复 健康」现可正确路由到
+  get_health_summary(6)/get_recovery_status(2)——修复前中文查询一律 fallback。
+- 主站 /agents/workflows/ 接入 10 场景命令卡（O2，site `7f2614f`）。
+- 每周巡检纳入场景层回归（O3，automation 第 13 项检查）。
+
 ## [2.1.0] - 2026-12-15
 
 ### Agent API（生态进化 R4：ACTIVE 领域 Agent 化）
