@@ -26,7 +26,7 @@
       "step_id": "publish",
       "skill_id": "get_index_meta",
       "inputs": {},
-      "requires_approval": true
+      "requires_approval": false
     }
   ]
 }

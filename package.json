@@ -1,6 +1,6 @@
 {
   "name": "active-watch",
-  "version": "2.0.0",
+  "version": "2.2.1",
   "private": true,
   "description": "ACTIVE 四站运营中枢：巡检 / 数据水位 / 共享配额账本 / 品牌单一事实源",
   "type": "module",

@@ -25,6 +25,9 @@ test('Chinese natural-language routing is not a fallback (O1 regression)', async
   const r = await runOne(router);
   assert.ok(r.ok);
   assert.ok(r.result.matches.length > 0);
+  // Engine honesty: either the real uSkill TaskRouter or an explicitly
+  // labelled local demo — never an unlabelled imitation.
+  assert.ok(['uskills-task-router', 'local-demo'].includes(r.result.engine), `engine must be labelled, got ${r.result.engine}`);
   // Bilingual descriptions: a Chinese query must hit a health tool.
   assert.ok(
     r.result.matches.some((m) => m.skill_id === 'get_health_summary' || m.skill_id === 'get_recovery_status'),

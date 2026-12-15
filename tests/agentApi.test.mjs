@@ -30,6 +30,15 @@ import {
 } from '../tools/agent-api.mjs';
 import { loadPlan, runPlan, composeReport } from '../tools/weekly-intelligence.mjs';
 
+/** Synthetic gated plan for approval-gate tests (same shape runPlan consumes). */
+const WorkflowPlanFixture = () => ({
+  workflow_id: 'gated-fixture',
+  steps: [
+    { step_id: 'read', skill_id: 'get_index_meta', inputs: {}, requires_approval: false },
+    { step_id: 'write-ish', skill_id: 'get_quota_status', inputs: {}, requires_approval: true },
+  ],
+});
+
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const index = loadIndex();
 
@@ -37,29 +46,36 @@ const index = loadIndex();
 // Envelope contract
 // ---------------------------------------------------------------------------
 
-test('every registered tool returns the governed envelope', () => {
+test('every registered tool returns the governed envelope (via callTool)', () => {
   const calls = {
-    get_index_meta: getIndexMeta,
-    get_data_freshness: getDataFreshness,
-    get_health_summary: () => getHealthSummary({ days: 7 }),
-    get_training_summary: () => getTrainingSummary({ days: 28 }),
-    get_weekly_digest: () => getWeeklyDigest({}),
-    get_activity: () => getActivity({ event_key: 'nope:missing:0' }),
-    get_sport_trend: () => getSportTrend({ sport: 'running', months: 3 }),
-    get_recovery_status: () => getRecoveryStatus({}),
-    get_quota_status: getQuotaStatus,
-    list_days: () => listDays({ from: '2026-12-01', to: '2026-12-08' }),
+    get_index_meta: () => callTool('get_index_meta'),
+    get_data_freshness: () => callTool('get_data_freshness'),
+    get_health_summary: () => callTool('get_health_summary', { days: 7 }),
+    get_training_summary: () => callTool('get_training_summary', { days: 28 }),
+    get_weekly_digest: () => callTool('get_weekly_digest', {}),
+    get_activity: () => callTool('get_activity', { event_key: 'nope:missing:0' }),
+    get_sport_trend: () => callTool('get_sport_trend', { sport: 'running', months: 3 }),
+    get_recovery_status: () => callTool('get_recovery_status', {}),
+    get_quota_status: () => callTool('get_quota_status'),
+    list_days: () => callTool('list_days', { from: '2026-12-01', to: '2026-12-08' }),
   };
   assert.deepEqual(Object.keys(TOOLS).sort(), Object.keys(calls).sort(), 'registry and tested tools must match');
   for (const [name, fn] of Object.entries(calls)) {
     const env = fn();
-    for (const key of ['tool', 'status', 'period', 'source', 'sample_count', 'quality', 'caveats', 'data']) {
+    for (const key of ['tool', 'status', 'period', 'source', 'sample_count', 'quality', 'caveats', 'data', 'generated_at', 'latest_data_date']) {
       assert.ok(key in env, `${name}: envelope missing ${key}`);
     }
     assert.equal(env.tool, name);
     assert.ok(['ok', 'partial', 'no-data', 'error'].includes(env.status), `${name}: bad status`);
     assert.ok(Array.isArray(env.caveats), `${name}: caveats must be an array`);
+    // Freshness fields are real: generated_at matches the index, latest_data_date
+    // is an ISO date (quota overrides it with its own ledger date).
+    assert.equal(env.generated_at, index.generated_at, `${name}: generated_at`);
+    assert.match(String(env.latest_data_date), /^\d{4}-\d{2}-\d{2}$/, `${name}: latest_data_date shape`);
   }
+  // Quota's latest_data_date tracks its own source, not the index.
+  const quota = callTool('get_quota_status');
+  assert.equal(quota.latest_data_date, quota.data.latest_sync_day);
 });
 
 // ---------------------------------------------------------------------------
@@ -236,20 +252,20 @@ test('weekly-intelligence plan is valid and bound to the live tool registry', ()
   assert.ok(plan.steps.length >= 3);
   const ids = plan.steps.map((s) => s.skill_id);
   for (const id of ids) assert.ok(TOOLS[id], `plan step tool ${id} must be registered`);
-  assert.ok(
-    plan.steps.some((s) => s.requires_approval),
-    'plan must exercise the approval gate'
-  );
+  // The shipped plan is a read-only report: gating is asserted separately
+  // (no fabricated approvals) and gate semantics are covered by the
+  // synthetic gated-fixture tests below.
 });
 
 test('runPlan blocks on the approval gate when no approval is granted', () => {
-  const plan = loadPlan();
-  const run = runPlan(plan, { approve: null }); // no approval callable
+  // A gated plan is synthesized here (the shipped weekly plan is read-only
+  // and deliberately has no gated step); gate semantics are unchanged.
+  const gated = WorkflowPlanFixture();
+  const run = runPlan(gated, { approve: null }); // no approval callable
   assert.equal(run.status, 'blocked');
-  const gated = run.steps.find((s) => s.status === 'denied');
-  assert.ok(gated, 'gated step must be recorded as denied, not silently skipped');
-  assert.ok(run.steps.filter((s) => s.status === 'success').length >= 2, 'prior steps ran');
-  // every step after the denied one never ran
+  const denied = run.steps.find((s) => s.status === 'denied');
+  assert.ok(denied, 'gated step must be recorded as denied, not silently skipped');
+  assert.ok(run.steps.filter((s) => s.status === 'success').length >= 1, 'prior steps ran');
   const deniedIdx = run.steps.findIndex((s) => s.status === 'denied');
   assert.ok(run.steps.slice(deniedIdx + 1).every((s) => s.status === 'pending'));
 });
@@ -271,6 +287,14 @@ test('runPlan completes with approval and composes an honest report', () => {
   assert.ok(report.facts, 'report must carry the deterministic facts');
   assert.ok(report.caveats.length > 0, 'report must carry caveats');
   assert.ok(report.narrative_slots, 'report must expose narrative slots');
+});
+
+test('shipped weekly plan is read-only: no step requires approval', () => {
+  const plan = loadPlan();
+  assert.ok(
+    plan.steps.every((s) => s.requires_approval === false),
+    'a read-only report plan must not fabricate approval gates'
+  );
 });
 
 test('runPlan records failures verbatim and stops (no silent skip)', () => {

@@ -11,7 +11,12 @@
  * Exit code = number of failed scenarios (0 = all pass).
  */
 
+import path from 'node:path';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { callTool, TOOLS } from './agent-api.mjs';
+
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 const SCENARIOS = [
   {
@@ -94,8 +99,30 @@ const SCENARIOS = [
     id: 'router',
     question: '用自然语言找能力（跨运行时）？',
     run: async () => {
-      // Same deterministic scoring semantics as uSkill TaskRouter (R3):
-      // token overlap over name/description, explainable, threshold-gated.
+      const q = '睡眠 恢复 健康';
+      // Canonical path: the REAL uSkill TaskRouter, when a uSkill checkout
+      // exists (sibling repo or USKILL_ROOT). Never a silent imitation: if
+      // the Runtime is absent we degrade to an inline demo scorer and the
+      // result is explicitly labelled engine=local-demo (acceptance rule:
+      // a copied algorithm must not masquerade as the uSkill router).
+      const uskillRoot = process.env.USKILL_ROOT ?? path.resolve(ROOT, '../uSkill');
+      const hasUskill = existsSync(path.join(uskillRoot, 'core', 'uskills', 'router.py'));
+      if (hasUskill) {
+        const script = `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(uskillRoot)})
+from core.uskills.registry import SkillRecord
+from core.uskills.router import TaskRouter
+tools = json.loads(sys.argv[1])
+records = [SkillRecord(skill_id=n, name=n, description=t["desc"], format="tool", path="") for n, t in tools.items()]
+result = TaskRouter(records, threshold=2).route(sys.argv[2], limit=3)
+print(json.dumps({**result.to_dict(), "engine": "uskills-task-router"}, ensure_ascii=False))
+`;
+        const proc = await import('node:child_process').then((m) =>
+          m.execFileSync('python3', ['-c', script, JSON.stringify(Object.fromEntries(Object.entries(TOOLS).map(([n, t]) => [n, { desc: t.desc }]))), q], { encoding: 'utf8' })
+        );
+        return JSON.parse(proc);
+      }
       const tokenize = (text) => {
         const tokens = new Set((text.toLowerCase().match(/[a-z0-9]+/g) ?? []));
         for (const run of text.match(/[\u4e00-\u9fff]+/g) ?? []) {
@@ -104,7 +131,6 @@ const SCENARIOS = [
         }
         return tokens;
       };
-      const q = '睡眠 恢复 健康';
       const qTokens = tokenize(q);
       const scored = Object.entries(TOOLS)
         .map(([name, t]) => {
@@ -115,10 +141,10 @@ const SCENARIOS = [
         .filter((m) => m.score >= 2)
         .sort((a, b) => b.score - a.score || a.skill_id.localeCompare(b.skill_id))
         .slice(0, 3);
-      return { query: q, fallback: scored.length === 0, matches: scored };
+      return { query: q, fallback: scored.length === 0, matches: scored, engine: 'local-demo' };
     },
     assert: (r) => !r.fallback && r.matches.length > 0,
-    headline: (r) => `「${r.query}」→ ${r.matches.map((m) => `${m.skill_id}(${m.score})`).join(', ')}`,
+    headline: (r) => `「${r.query}」→ ${r.matches.map((m) => `${m.skill_id}(${m.score})`).join(', ')} [${r.engine}]`,
   },
 ];
 

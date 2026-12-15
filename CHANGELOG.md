@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.2.1] - 2026-12-15
+
+### 验收整改（第二轮任务书 PROMPT 1）
+- **P0 修复**：refresh-daily.yml 测试命令 `node --test tests/`（目录被当模块
+  加载致定时刷新连续失败）→ 统一 `npm test`；新增 `tests/workflow-contract.test.mjs`
+  3 项防回归守卫（禁目录路径/统一入口/测试先于提交）。
+- **信封增强**：全部工具返回 `generated_at` 与 `latest_data_date`（quota 用自身
+  账本日期），消费方不再可能把过期索引当当前数据。
+- **统一 Runtime 路径**：新增 `tools/uskill-bridge.py`——uSkill WorkflowRunner
+  正式执行 WorkflowPlan（实测 runtime=uskills-workflow-runner 2.2.0，4 步
+  completed）；uSkill 不可用时如实退出码 3，不伪装 Runtime 已运行。plan 改为
+  纯只读语义（无伪造审批门；审批语义由合成 fixture 测试覆盖）。
+- **router 场景去冒充**：有 uSkill 检出时 subprocess 调用真实 TaskRouter
+  （engine=uskills-task-router）；否则降级为明确标注 engine=local-demo 的
+  本地演示。测试断言 engine 必须标注。
+
 ## [2.2.0] - 2026-12-15
 
 ### 场景层（生态使用轮）

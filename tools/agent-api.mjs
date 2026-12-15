@@ -578,16 +578,20 @@ export const getQuotaStatus = () => {
     'this ledger records per-day sync usage counts, not the remaining COROS quota',
     'absence of a day means no sync ran (or none recorded), not zero usage by definition',
   ];
-  return envelope(
-    'get_quota_status',
-    latest ? 'ok' : 'no-data',
-    { from: dayKeys[0] ?? null, to: latest },
-    ['state/fit-quota.json'],
-    dayKeys.length,
-    {},
-    caveats,
-    { days: quota.days ?? {}, latest_sync_day: latest }
-  );
+  return {
+    ...envelope(
+      'get_quota_status',
+      latest ? 'ok' : 'no-data',
+      { from: dayKeys[0] ?? null, to: latest },
+      ['state/fit-quota.json'],
+      dayKeys.length,
+      {},
+      caveats,
+      { days: quota.days ?? {}, latest_sync_day: latest }
+    ),
+    // The ledger's own newest date, not the daily index's (different source).
+    latest_data_date: latest,
+  };
 };
 
 /** 10. List indexed days in a window with per-day activity counts. */
@@ -660,7 +664,16 @@ const coerce = (raw) => {
 export const callTool = (name, args = {}) => {
   const tool = TOOLS[name];
   if (!tool) throw new Error(`unknown tool ${JSON.stringify(name)}`);
-  return tool.fn(args);
+  const result = tool.fn(args);
+  // Envelope hardening (acceptance round 2): every tool answers WHEN the
+  // data was generated and how fresh it is, so consumers never present a
+  // stale index as current. Tools may override latest_data_date (e.g. the
+  // quota ledger reads a different source than the daily index).
+  if (result && typeof result === 'object' && 'tool' in result) {
+    result.generated_at ??= loadIndex().generated_at ?? null;
+    result.latest_data_date ??= latestIndexedDate(loadIndex());
+  }
+  return result;
 };
 
 // ---------------------------------------------------------------------------
