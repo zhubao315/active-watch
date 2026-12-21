@@ -1,9 +1,5 @@
 {
   "days": {
-    "2026-12-17": {
-      "cycling": 3,
-      "running": 0
-    },
     "2026-12-18": {
       "running": 0,
       "cycling": 1
@@ -16,6 +12,9 @@
       "running": 0,
       "cycling": 0,
       "hiking": 0
+    },
+    "2026-12-21": {
+      "running": 10
     }
   }
 }
