@@ -14,7 +14,8 @@
       "cycling": 0
     },
     "2026-12-23": {
-      "running": 0
+      "running": 0,
+      "cycling": 10
     }
   }
 }
