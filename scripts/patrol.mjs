@@ -336,6 +336,44 @@ await check('工作流失败', async () => {
   }
 });
 
+// --------------------------------------------------- fork actions guard ----
+// GitHub automatically suspends workflow execution on public forks whose
+// scheduled runs go stale ("Workflows are not currently being run on this
+// fork due to the scale of GitHub Actions usage"). The permissions API still
+// returns enabled=true, so only dispatch 422 / missing runs reveal it. Name
+// the real cause in the patrol instead of leaving a vague "stale commit".
+await check('Fork Actions 状态', async () => {
+  const { status: repoStatus, json: repo } = await gh('/repos/zhubao315/running');
+  if (repoStatus !== 200 || !repo) {
+    incidents.push(`running: Fork 状态查询失败 (HTTP ${repoStatus})`);
+    return;
+  }
+  if (!repo.fork) {
+    notes.push('running: 已脱离 fork 网络，Actions 不受 fork 闲置停用影响 ✓');
+    return;
+  }
+  const { status, json, error } = await gh('/repos/zhubao315/running/actions/runs?per_page=30');
+  if (error || status !== 200 || !Array.isArray(json?.workflow_runs)) {
+    incidents.push(`running: Fork Actions 运行历史查询失败（${error || `HTTP ${status}`}）`);
+    return;
+  }
+  const newestScheduled = json.workflow_runs
+    .filter((run) => run.event === 'schedule')
+    .map((run) => Date.parse(run.created_at))
+    .sort((a, b) => b - a)[0];
+  const ageHours = newestScheduled ? (Date.now() - newestScheduled) / 3600_000 : Infinity;
+  if (ageHours > 30) {
+    incidents.push(
+      `running: 仓库仍是 fork 且定时同步已停 ${Number.isFinite(ageHours) ? ageHours.toFixed(1) : '∞'} h` +
+      ' — GitHub 已自动停用该 fork 的 Actions（API permissions 仍显示 enabled）。' +
+      '根治：Settings → Danger Zone → Leave fork network 脱离 fork；' +
+      '或在 Actions 页点 Re-enable workflows 临时恢复。'
+    );
+  } else {
+    notes.push('running: fork Actions 仍在运行 ✓');
+  }
+});
+
 // --------------------------------------------------------- issue policy ----
 const call = async (path, opts = {}) => {
   const r = await fetch(`${API}/repos/zhubao315/active-watch${path}`, {
