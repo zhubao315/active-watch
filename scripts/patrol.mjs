@@ -374,6 +374,31 @@ await check('Fork Actions 状态', async () => {
   }
 });
 
+// --------------------------------------------------- uRead sync guard ------
+// uRead's private-vault content sync can fail every day without touching the
+// four ACTIVE sites; surface it here so a pinned book hash or missing
+// booklist curation never stalls notes/booklists silently for days.
+await check('uRead 私库同步', async () => {
+  const { status, json, error } = await gh('/repos/zhubao315/uRead/actions/runs?per_page=10');
+  if (error || status !== 200 || !Array.isArray(json?.workflow_runs)) {
+    incidents.push(`uRead: 同步工作流查询失败（${error || `HTTP ${status}`}）`);
+    return;
+  }
+  const watched = new Set(['Sync Reading Notes & Books', 'Sync Booklists']);
+  const newest = {};
+  for (const run of json.workflow_runs) {
+    if (watched.has(run.name)) newest[run.name] ??= run;
+  }
+  for (const [name, run] of Object.entries(newest)) {
+    if (run.conclusion === 'failure' && Date.now() - Date.parse(run.created_at) < 36 * 3600_000) {
+      const hint = name === 'Sync Reading Notes & Books'
+        ? '（常见根因：私库电子书更新与 book-library/legacy-frozen.json 冻结核对哈希不一致，阻断 books:build）'
+        : '（常见根因：私库新增书单缺少 media/booklist-art-concepts.json 视觉策划或英文主题）';
+      incidents.push(`uRead: 工作流「${name}」最近一次运行失败${hint}：${run.html_url}`);
+    }
+  }
+});
+
 // --------------------------------------------------------- issue policy ----
 const call = async (path, opts = {}) => {
   const r = await fetch(`${API}/repos/zhubao315/active-watch${path}`, {
