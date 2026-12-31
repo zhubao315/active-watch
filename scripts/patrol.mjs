@@ -392,7 +392,7 @@ await check('uRead 私库同步', async () => {
   for (const [name, run] of Object.entries(newest)) {
     if (run.conclusion === 'failure' && Date.now() - Date.parse(run.created_at) < 36 * 3600_000) {
       const hint = name === 'Sync Reading Notes & Books'
-        ? '（常见根因：私库电子书更新与 book-library/legacy-frozen.json 冻结核对哈希不一致，阻断 books:build）'
+        ? '（常见根因：私库电子书与 legacy-frozen.json 冻结核对哈希不一致、或 GitHub API 403 core 限流）'
         : '（常见根因：私库新增书单缺少 media/booklist-art-concepts.json 视觉策划或英文主题）';
       incidents.push(`uRead: 工作流「${name}」最近一次运行失败${hint}：${run.html_url}`);
     }
